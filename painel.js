@@ -1,0 +1,212 @@
+import './inicio.js';
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return ''}};
+const VIEWS=['barbara','geral','casa','casa4d','noticias','cotacoes','config','upgrade'];
+const PLANS=['Starter','Pro','Full'];
+let profile=null,NEWS=[],newsFilter='tudo';
+function ir(){
+ const hash=location.hash.slice(1);
+ let target=hash==='planos'?'upgrade':VIEWS.includes(hash)?hash:'barbara';
+ if(target==='upgrade') $('#upgradeTitle').textContent='Consumo dos testes';
+ if(target==='casa4d' && profile && profile.plano!=='Full'){
+  if(PLANS.includes(profile.plano)) {
+   $('#upgradeTitle').textContent='Seu plano não inclui Casa 4D';
+   target='upgrade';
+  } else target='geral';
+ }
+ document.documentElement.dataset.screen=target;
+ $$('.view').forEach(e=>e.hidden=e.dataset.view!==target);
+ $$('#side .sl[data-v],.mobile-nav [data-v]').forEach(e=>e.classList.toggle('on',e.dataset.v===target));
+ scrollTo(0,0);
+}
+function planGates(){
+ const eligible=profile.plano==='Full';
+ const next=PLANS.includes(profile.plano)?PLANS[PLANS.indexOf(profile.plano)+1]:null;
+ $('#casa4dEntitlement').textContent=eligible?'Abra seu projeto em 4D':'Seu plano não inclui Casa 4D';
+ $('#usageOffer').textContent='Consumo dos testes ↗';
+ ir();
+}
+addEventListener('hashchange',ir);ir();
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleString('pt-BR', {
+    timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
+  }) : '';
+}
+function formatChange(value) {
+  return Number.isFinite(value)
+    ? value.toLocaleString('pt-BR', {signDisplay:'exceptZero', maximumFractionDigits:2}) + '% no dia'
+    : 'Variação do dia indisponível';
+}
+function newsImage(n){const image=safe(n.image||n.imageUrl||n.thumbnail);return image?`<span class="news-image"><img class="ni" src="${esc(image)}" alt="${esc(n.imageLabel||'Imagem publicada pela fonte')}" ${n.imageKind==='source_logo'?'style="object-fit:contain;padding:18px"':''} loading="lazy" referrerpolicy="no-referrer">${n.imageKind==='source_logo'?`<small>${esc(n.imageLabel||'Logo da fonte')}</small>`:''}</span>`:`<span class="ni vazio" aria-label="Fonte sem imagem">${esc(n.source||'NOTÍCIAS')}</span>`}
+function newsRender(){
+ const list=newsFilter==='tudo'?NEWS:NEWS.filter(x=>x.category===newsFilter);
+ $('#newsAll').innerHTML=list.map(n=>`<a class="nw" href="${esc(safe(n.url)||'https://www.google.com/search?q='+encodeURIComponent(n.title))}" target="_blank" rel="noopener noreferrer">${newsImage(n)}<span class="nb"><span class="nt">${esc(n.source)} · ${esc(formatDate(n.date))}</span><b>${esc(n.title)}</b></span></a>`).join('')||'<p>Nenhuma notícia disponível nesta categoria.</p>';
+ $('#newsHighlight').textContent=NEWS[0]?.title||'Nenhuma notícia carregada.';
+}
+$('#newsF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;newsFilter=b.dataset.c;$$('#newsF button').forEach(x=>x.classList.toggle('on',x===b));newsRender()});
+function financeURL(item){const symbols={'USD-BRL':'USD-BRL','EUR-BRL':'EUR-BRL','BTC-USD':'BTC-USD','BTC-BRL':'BTC-BRL','IBOV:INDEXBVMF':'IBOV:INDEXBVMF','.INX:INDEXSP':'.INX:INDEXSP','.IXIC:INDEXNASDAQ':'.IXIC:INDEXNASDAQ'};if(symbols[item.symbol])return 'https://www.google.com/finance/quote/'+symbols[item.symbol];const t=item.title.toUpperCase();const pair=t.includes('IBOV')?'IBOV:INDEXBVMF':t.includes('S&P')?'.INX:INDEXSP':t.includes('NASDAQ')?'.IXIC:INDEXNASDAQ':t.includes('BTC')||t.includes('BITCOIN')?(t.includes('BRL')?'BTC-BRL':'BTC-USD'):t.includes('EUR')||t.includes('EURO')?'EUR-BRL':t.includes('USD')||t.includes('DÓLAR')?'USD-BRL':null;return pair?'https://www.google.com/finance/quote/'+pair:'https://www.google.com/finance/?q='+encodeURIComponent(item.title)}
+async function panels(){if(document.hidden||!profile)return;try{const r=await fetch('/barbara/api/ia/paineis',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error();const j=await r.json(),p=j.panels||[];const news=p.find(x=>x.kind==='noticias'),market=p.find(x=>x.kind==='mercado');NEWS=news?.items||[];newsRender();$('#newsAt').textContent=news?(j.shared?'Fonte compartilhada · ':'Leitura salva em ')+new Date(news.observedAt).toLocaleString('pt-BR'):'Ainda não há leitura de notícias salva.';const html=(market?.items||[]).map(x=>`<a class="cot" href="${esc(financeURL(x))}" target="_blank" rel="noopener noreferrer"><span class="cn">${esc(x.title)}</span><b class="cv">${esc(Number(x.value).toLocaleString('pt-BR'))} ${esc(x.unit)}</b><span class="cc">${esc(formatChange(x.change))} · ${esc(formatDate(x.date))}</span></a>`).join('')||'<p>Nenhuma cotação carregada ainda.</p>';const quote=market?.items?.[0];$('#quoteHighlight').textContent=quote?`${quote.title} · ${Number(quote.value).toLocaleString('pt-BR')} ${quote.unit} · ${formatChange(quote.change)}`:'Nenhuma cotação carregada.';$('#cotAll').innerHTML=html;$('#cotAt').textContent=market?(j.shared?'Fonte compartilhada · ':'Leitura salva em ')+new Date(market.observedAt).toLocaleString('pt-BR'):'Ainda não há leitura de mercado salva.'}catch{if(!NEWS.length)$('#newsHighlight').textContent='Notícias indisponíveis. Tentaremos novamente.';if(!$('#cotAll').querySelector('.cot'))$('#quoteHighlight').textContent='Cotações indisponíveis. Tentaremos novamente.';for(const id of ['newsAll','cotAll'])if(!$('#'+id).textContent.trim()||$('#'+id).querySelector('.sk'))$('#'+id).textContent='Não foi possível carregar. Tentaremos novamente.'}}
+let houseEntities=[],pendingCommands=[],commandBusy=false;
+async function apiHouse(body){const r=await fetch('/barbara/api/ia/comando',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||'comando_indisponivel');return j}
+async function prepareCommands(entities,action){if(commandBusy)return;commandBusy=true;pendingCommands=[];$('#houseExecute').disabled=true;$('#houseCommandResult').textContent='Preparando os comandos, sem acionar aparelhos…';$('#houseConfirmText').textContent=(action==='off'?'Desligar':action==='on'?'Ligar':'Ativar')+' '+entities.map(x=>x.name||x.entity_id).join(', ')+'?';$('#houseConfirm').showModal();try{for(const e of entities){const j=await apiHouse({phase:'prepare',deviceId:e.entity_id,action,value:null,idempotencyKey:crypto.randomUUID()});if(j.status!=='confirmation_required')throw Error('confirmacao_nao_disponivel');pendingCommands.push(j)}$('#houseCommandResult').textContent='Revise os aparelhos. Nada foi acionado.';$('#houseExecute').disabled=false}catch{$('#houseCommandResult').textContent='Não foi possível preparar este comando. Nenhum aparelho foi acionado.';pendingCommands=[]}finally{commandBusy=false}}
+$('#houseCancel').addEventListener('click',()=>{if(commandBusy)return;pendingCommands=[];$('#houseConfirm').close()});
+$('#houseExecute').addEventListener('click',async()=>{if(commandBusy||!pendingCommands.length)return;commandBusy=true;$('#houseExecute').disabled=true;let confirmed=0,total=pendingCommands.length;try{for(const p of pendingCommands){const r=await apiHouse({phase:'confirm',confirmation:p.confirmation,idempotencyKey:p.idempotencyKey,consent:true});if(r.confirmed===true)confirmed++;else break}$('#houseCommandResult').textContent=confirmed===total?`${confirmed} comando(s) confirmado(s) pelo hub.`:`${confirmed} de ${total} confirmado(s). O restante não foi confirmado; não repetimos automaticamente.`}catch{$('#houseCommandResult').textContent=`${confirmed} de ${total} confirmado(s). Houve falha; confira os estados antes de tentar novamente.`}finally{pendingCommands=[];commandBusy=false;loadHouse()}});
+$('#housePower').addEventListener('click',()=>{const devices=houseEntities.filter(x=>['light','switch','fan'].includes(x.domain)&&!['unavailable','unknown'].includes(x.state));if(!devices.length||$('#housePower').disabled)return;const action=devices.some(x=>x.state==='on')?'off':'on';prepareCommands(devices,action)});
+function canSwitch(item) {
+ return ['light','switch','fan','media_player'].includes(item.domain) && !['unknown','unavailable'].includes(item.state);
+}
+async function loadHouse(){
+ const [live, saved]=await Promise.all([
+  fetch('/barbara/api/casa/catalogo',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('/barbara/api/casa/estrutura',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+ ]);
+ houseEntities=Array.isArray(live?.entities)?live.entities:[];
+ const houseConnected=live?.connected===true||(live?.connected!==false&&profile?.capabilities?.catalog!==false&&houseEntities.length>0);
+ if(!houseConnected)houseEntities=[];
+ const readonly=live?.read_only===true||profile?.capabilities?.commands!==true;
+ const houseName=live?.home_name;
+ $('#houseName').textContent=houseName||'Minha casa';
+ const lights=houseEntities.filter(x=>x.domain==='light');
+ const known=lights.filter(x=>!['unknown','unavailable'].includes(x.state));
+ const on=known.filter(x=>x.state==='on');
+ $('#houseState').textContent=!houseConnected?'Nenhuma casa conectada nesta conta de teste.':lights.length?`${on.length} de ${lights.length} luzes acesas${known.length<lights.length?' · alguns estados indisponíveis':''}`:`${houseEntities.filter(x=>x.domain!=='scene').length} aparelhos na sua conta`;
+ $('#houseControlStatus').textContent=!houseConnected?'Nenhuma casa conectada nesta conta de teste.':readonly?'Os aparelhos conectados estão disponíveis para consulta.':'';
+ const domains=[['light','Luzes'],['switch','Interruptores'],['climate','Climatização']];
+ if(!houseConnected) $('#houseSummary').textContent='Nenhum aparelho conectado.';
+ else if(readonly) $('#houseSummary').textContent=`${houseEntities.filter(x=>x.domain!=='scene').length} aparelhos conectados`;
+ else $('#houseSummary').innerHTML=domains.map(([domain,name])=>{
+  const devices=houseEntities.filter(x=>x.domain===domain);
+  const active=devices.filter(x=>!['off','unknown','unavailable'].includes(x.state)).length;
+  return `<span>${name} <b>${active}/${devices.length}</b></span>`;
+ }).join('');
+ const power=houseEntities.filter(x=>canSwitch(x)&&x.domain!=='media_player');
+ $('#housePower').disabled=readonly||!power.length;
+ $('#housePower').setAttribute('aria-label',power.some(x=>x.state==='on')?'Preparar desligamento de luzes, tomadas e ventiladores':'Preparar acionamento de luzes, tomadas e ventiladores');
+ const scenes=houseEntities.filter(x=>x.domain==='scene');
+ $('#overviewScenes').innerHTML=scenes.length?scenes.map((x,i)=>readonly?`<span>${esc(x.name||x.entity_id)}</span>`:`<button data-scene="${i}"><b>◇</b>${esc(x.name||x.entity_id)}</button>`).join(''):'<p>Nenhuma cena disponível.</p>';
+ $('#overviewScenes').onclick=e=>{
+  const button=e.target.closest('[data-scene]');
+  const scene=button && scenes[Number(button.dataset.scene)];
+  if(scene && !readonly)prepareCommands([scene],'activate');
+ };
+ renderHouseRooms(saved, readonly);
+ $('#casaEditar').disabled=!houseConnected||!scenes.length;
+ const connect=$('#connectHouse');if(connect)connect.hidden=profile?.capabilities?.googleHome!==true;
+}
+function renderHouseRooms(saved, readonly){
+ const region=$('#houseRooms');
+ const actual=new Map(houseEntities.map((item,index)=>[item.entity_id,{...item,index}]));
+ const catalog=new Map((saved?.catalog||[]).map(item=>[item.id,item]));
+ const rooms=saved?.rooms||[];
+ const assignments=saved?.assignments||[];
+ const used=new Set();
+ const drawItem=(id, label)=>{
+  const item=actual.get(id);
+  const savedDevice=catalog.get(id);
+  const type=(item?.domain||savedDevice?.kind)==='scene'?'Cena':'Aparelho';
+  const title=esc(label||savedDevice?.name||item?.name||id);
+  return `<li><span>${title}<small>${type}</small></span>${item&&!readonly&&canSwitch(item)?`<button class="btn" type="button" data-device="${item.index}">${item.state==='on'?'Desligar':'Ligar'}</button>`:''}</li>`;
+ };
+ const blocks=(saved?.floors||[]).map(floor=>{
+  const groups=rooms.filter(room=>room.floorId===floor.id).map(room=>{
+   const entries=assignments.filter(item=>item.roomId===room.id).map(item=>{used.add(item.entityId);return drawItem(item.entityId,item.name)});
+   return `<section><h4>${esc(room.name)}</h4>${entries.length?`<ul>${entries.join('')}</ul>`:'<p>Nenhum dispositivo vinculado.</p>'}</section>`;
+  });
+  return `<section class="card house-floor"><h3>${esc(floor.name)}</h3>${groups.join('')||'<p>Nenhum ambiente vinculado.</p>'}</section>`;
+ });
+ const other=[...new Set([...catalog.keys(),...actual.keys()])].filter(id=>!used.has(id));
+ if(other.length)blocks.push(`<section class="card house-floor"><h3>Sem ambiente vinculado</h3><ul>${other.map(id=>drawItem(id)).join('')}</ul></section>`);
+ region.innerHTML=blocks.join('')||'<p>Nenhum aparelho ou ambiente importado.</p>';
+ region.onclick=event=>{
+  const button=event.target.closest('[data-device]');
+  const item=button&&houseEntities[Number(button.dataset.device)];
+  if(item&&!readonly&&canSwitch(item)) prepareCommands([item],item.state==='on'?'off':'on');
+ };
+}
+async function usageDetails(){
+ try{
+  const response=await fetch('/barbara/api/ia/consumo',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw Error('consumo');
+  const data=await response.json(), known=data.known||{};
+  if(data.test_mode){
+   const used=data.test_usage||{},limits=data.test_limits||{},text=Number(used.text)||0,voice=Number(used.voice)||0,textLimit=Number(limits.text)||0,voiceLimit=Number(limits.voice)||0;
+   $('#usageProgress').value=Math.min(100,Math.max(textLimit?text/textLimit*100:0,voiceLimit?voice/voiceLimit*100:0));
+   $('#usagePercent').textContent='Limites diários';
+   $('#usageCaption').textContent=`${text} de ${textLimit} mensagens · ${voice} de ${voiceLimit} conversas por voz`;
+   $('#usageDetails').textContent=$('#usageCaption').textContent+'. Cada conversa por voz dura até 8 minutos e encerra após 20 segundos de silêncio.';
+   $('#creditStatus').textContent='Acesso de teste. Não há compra de créditos nem cobrança nesta prévia.';
+   for(const id of ['usageIncluded','usageReceipts','usageTokens'])$('#'+id).textContent='—';
+   return;
+  }
+  const number=value=>Number.isFinite(value)?value.toLocaleString('pt-BR'):'Medição indisponível';
+  for(const [id,value] of [['usageIncluded',data.credits_included],['usageReceipts',known.receipts],['usageTokens',known.total_tokens]]) $('#'+id).textContent=number(value);
+  const covered=data.server_quota;
+  const included=data.credits_included;
+  if(covered?.scope==='covered_server_actions_only' && Number.isFinite(covered.credits_budgeted)
+     && covered.credits_budgeted>0 && Number.isFinite(covered.credits_completed)){
+   const percent=Math.max(0,Math.min(100,100*covered.credits_completed/covered.credits_budgeted));
+   $('#usageProgress').value=percent;
+   $('#usagePercent').textContent=percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% da franquia medida';
+   const warning=covered.low_balance?'Saldo baixo · ':'';
+   const tokens=known.receipts>0?number(known.total_tokens)+' tokens medidos · ':'Sem tokens registrados · ';
+   $('#usageCaption').textContent=warning+tokens+number(covered.credits_completed)+' / '+number(covered.credits_budgeted)+' créditos usados (planta e perguntas Top)';
+  }else{
+   $('#usageProgress').value=0;
+   $('#usagePercent').textContent='Medição indisponível';
+   $('#usageCaption').textContent=known.receipts>0?number(known.total_tokens)+' tokens medidos':'Sem consumo medido nesta conta.';
+  }
+  $('#creditStatus').textContent=Number.isFinite(included)?`${number(included)} créditos incluídos por período.`:'Créditos incluídos indisponíveis.';
+  $('#usageDetails').textContent=$('#usageCaption').textContent+' · '+$('#usagePercent').textContent;
+ }catch{
+  for(const id of ['usageIncluded','usageReceipts','usageTokens','creditStatus']) $('#'+id).textContent='Medição indisponível';
+  $('#usageProgress').value=0;
+  $('#usagePercent').textContent='Medição indisponível';
+  $('#usageCaption').textContent='Consumo indisponível.';
+  $('#usageDetails').textContent='Consumo indisponível.';
+ }
+}
+async function accountDetails(){
+ const next=PLANS.includes(profile.plano)?PLANS[PLANS.indexOf(profile.plano)+1]:null;
+ $('#planStatus').textContent=profile.test_mode?'Acesso de teste da ICONIC · sem cobrança.':(profile.plano?`Seu plano atual é ${profile.plano}.`:'Plano indisponível.');
+ try{
+  const response=await fetch('/barbara/api/conta',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw Error('conta');
+  const account=await response.json(),c=account.conta;
+  if(!c)throw Error('conta');
+  $('#accountDetails').innerHTML=`<dl class="account-data"><dt>Nome</dt><dd>${esc(c.nome)}</dd><dt>Assistente</dt><dd>${'Bárbara'}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd><dt>Telefone</dt><dd>${esc(c.telefone)}</dd><dt>Conexão da casa</dt><dd>${esc(account.casa?.hub||'Não conectada')}</dd></dl>`;
+ } catch {$('#accountDetails').textContent='Não foi possível consultar a conta.';}
+ if(profile.test_mode){$('#planCatalog').textContent='Os limites deste acesso são para validar a experiência da Bárbara. Não há contratação ou alteração de plano nesta prévia.';return;}
+ try{
+  if(!next){
+   $('#planCatalog').textContent=profile.plano==='Full'?'Consulte o consumo disponível para sua conta.':'As opções de upgrade estão indisponíveis.';
+   return;
+  }
+  const response=await fetch('/barbara/api/catalog',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw Error('planos');
+  const data=await response.json(),offer=data.plans?.find(plan=>plan.id===next);
+  if(!offer || !Number.isFinite(offer.amount_cents))throw Error('oferta');
+  const price=new Intl.NumberFormat('pt-BR',{style:'currency',currency:offer.currency||'BRL'}).format(offer.amount_cents/100);
+  // The regular checkout starts a new subscription. It cannot replace an active plan safely.
+  $('#planCatalog').innerHTML=`<h2>${esc(next)}</h2><p>${esc(price)} por mês</p><p>O upgrade da assinatura atual ainda não está disponível.</p>`;
+ }catch{$('#planCatalog').textContent='Não foi possível consultar a oferta de upgrade.';}
+}
+window.palanteerProfile.then(async p=>{
+ profile=p;
+ planGates();
+ accountDetails();
+ usageDetails();
+ loadHouse();
+ panels();
+ if(p.plano!=='Full')return;
+ try{
+  const module=await import('./casa4d-dashboard.mjs?v=retomar-casa4d');
+  module.mountCasa4D({root:$('#casa4dMount'),profile:p});
+ }catch{$('#casa4dMount').textContent='Não foi possível carregar a planta. Atualize para tentar novamente.';}
+}).catch(()=>{
+ for(const id of ['houseState','houseRooms','casa4dMount','newsAll','cotAll']) $('#'+id).textContent='Entre na sua conta para carregar estes dados.';
+});
+const timer=setInterval(panels,60000);addEventListener('visibilitychange',()=>{if(!document.hidden)panels()});addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+})();

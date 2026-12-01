@@ -1,0 +1,2 @@
+// App viewport: block accidental pinch/double-tap, keep text selection and one-tap actions.
+(()=>{'use strict';const options={passive:false};for(const name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,e=>e.preventDefault(),options);document.addEventListener('touchmove',e=>{if(e.touches?.length>1)e.preventDefault()},options);document.addEventListener('dblclick',e=>{if(!e.target.closest?.('input,textarea,select,[contenteditable]'))e.preventDefault()},options);})();
