@@ -26,3 +26,12 @@ body{background-color:#0A1334;color:#F5F8FF}.fundo{background:radial-gradient(65
 .architecture-logo{background:#0A1334;border-radius:10px;padding:5px 12px;letter-spacing:0;gap:7px}
 .architecture-logo .brand-text{border-left:0;padding-left:0}
 @media(max-width:520px){.architecture-logo .barbara-symbol{width:38px;height:38px}.architecture-logo .brand-text{font-size:19px}.architecture-logo .brand-text small{font-size:8px}}
+
+/* QA 01/12: consistent horizontal brand lockup and clear mobile hero spacing. */
+.logo{text-decoration:none}
+.moreLink.logo{flex-direction:row;text-transform:none}
+.moreLink.logo .brand-text small{text-transform:none}
+@media(max-width:899px){.hero .stage>#eyeHero{margin-bottom:0}}
+
+/* The architectural reference retains its original dark text on light controls. */
+body:has(.architecture-logo){color:#292a27}
