@@ -21,7 +21,8 @@ export async function mountCasa4D({root,profile,request=api}){
    const structure=await request('/barbara/api/casa/estrutura');
    if(disposed)return {destroy:cleanup};
    if(structure?.projected===true || profile?.capabilities?.projectedStructure===true){
-    mountProjectedStructure({root,status,toolbar,e,profile,request,structure,isDisposed:()=>disposed});
+    const projected=mountProjectedStructure({root,status,toolbar,e,profile,request,structure,isDisposed:()=>disposed});
+    return {destroy:cleanup,refresh:projected.refresh};
    }else status.textContent='Nenhuma planta ou casa conectada nesta conta de teste.';
    return {destroy:cleanup};
   }
@@ -68,7 +69,7 @@ export async function mountCasa4D({root,profile,request=api}){
 }
 // Account-local organization only. This branch never initializes a demo, 3D, catalog or house command.
 function mountProjectedStructure({root,status,toolbar,e,profile,request,structure,isDisposed}){
- let state=structure,editing=false,busy=false,error='',proposal=null,fresh=true,reviewNode=null;
+ let state=structure,editing=false,busy=false,error='',proposal=null,fresh=true,reviewNode=null,refreshPending=false;
  const body=e('section',null,{className:'c4-projected'}),feedback=e('p',null,{role:'status'});
  const rules=e('style');rules.textContent=`.c4-projected{overflow-wrap:anywhere}.c4-projected section{margin:16px 0;padding:14px;border:1px solid #ffffff1a;border-radius:16px}.c4-projected ul{padding-left:22px}.c4-projected form{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:14px 0}.c4-projected label{display:grid;gap:6px;flex:1 1 180px;min-width:0}.c4-projected input,.c4-projected textarea,.c4-projected select{box-sizing:border-box;max-width:100%;width:100%;font:inherit;font-size:16px;color:inherit;background:#111d36;border:1px solid #536383;border-radius:10px;padding:10px}.c4-projected textarea{min-height:90px;resize:vertical}.c4-projected :focus-visible{outline:2px solid #70eaff;outline-offset:2px}.c4-projected .c4-confirm{border-color:#70eaff}.c4-projected button{max-width:100%;white-space:normal}`;
  root.append(rules,feedback,body);
@@ -80,19 +81,22 @@ function mountProjectedStructure({root,status,toolbar,e,profile,request,structur
  function nameForm(parent,label,initial,command){const form=e('form'),field=e('label',label),input=e('input',null,{value:initial,maxLength:100,required:true,disabled:busy});field.append(input);form.append(field,e('button','Preparar edição',{type:'submit',disabled:busy}));form.addEventListener('submit',ev=>{ev.preventDefault();const name=input.value.trim();if(name)prepare(command(name));});parent.append(form);}
  function moveForm(parent,label,items,value,command){const form=e('form'),field=e('label',label),select=e('select',null,{required:true,disabled:busy});for(const item of items)select.append(e('option',item.name,{value:item.id}));select.value=value;field.append(select);form.append(field,e('button','Preparar mudança',{type:'submit',disabled:busy}));form.addEventListener('submit',ev=>{ev.preventDefault();if(select.value)prepare(command(select.value));});parent.append(form);}
  function message(err){return err?.message==='revision_conflict'?'Os ambientes mudaram. Atualize e prepare a edição novamente.':'Não foi possível salvar a edição. Atualize os ambientes para tentar novamente.';}
- async function refresh(){
-  if(busy||isDisposed())return;busy=true;proposal=null;error='';render();
+ async function refresh({automatic=false}={}){
+  if(isDisposed())return;
+  // Automatic invalidation must not discard the user's draft or confirmation.
+  if(busy || (automatic&&editing)){refreshPending=true;return;}
+  refreshPending=false;busy=true;proposal=null;error='';render();
   try{const next=await request('/barbara/api/casa/estrutura');if(!valid(next))throw Error('invalid_structure');state=next;fresh=true;}
   catch{fresh=false;editing=false;error='Não foi possível atualizar os ambientes. A última leitura está preservada; tente atualizar novamente.';}
-  finally{busy=false;if(!isDisposed())render();}
+  finally{busy=false;if(!isDisposed()){render();if(refreshPending&&!editing)return refresh({automatic:true});}}
  }
  async function confirm(){
   if(busy||isDisposed()||!proposal||!editable())return;
   const pending=proposal;if(pending.revision!==state.revision){proposal=null;error='Os ambientes mudaram. Prepare a edição novamente.';render();return;}
   busy=true;error='';render();
-  try{const next=await request('/barbara/api/casa/editar',{method:'POST',body:{revision:pending.revision,confirmed:true,command:pending.command}});if(!valid(next)||!Number.isInteger(next.revision)||next.revision<=pending.revision)throw Error('invalid_structure');state=next;fresh=true;proposal=null;}
+  try{const next=await request('/barbara/api/casa/editar',{method:'POST',body:{revision:pending.revision,confirmed:true,command:pending.command}});if(!valid(next)||!Number.isInteger(next.revision)||next.revision<=pending.revision)throw Error('invalid_structure');state=next;fresh=true;proposal=null;globalThis.dispatchEvent?.(new CustomEvent('barbara:structure-changed',{detail:{source:'projected-editor',revision:state.revision}}));}
   catch(err){fresh=false;editing=false;proposal=null;error=message(err);}
-  finally{busy=false;if(!isDisposed())render();}
+  finally{busy=false;if(!isDisposed()){render();if(refreshPending&&!editing)return refresh({automatic:true});}}
  }
  function render(){
   if(isDisposed())return;reviewNode=null;body.replaceChildren();toolbar.replaceChildren();feedback.textContent=error;feedback.setAttribute('role',error?'alert':'status');
@@ -100,7 +104,7 @@ function mountProjectedStructure({root,status,toolbar,e,profile,request,structur
   if(!permitted(state)){status.textContent='Nenhuma planta ou casa conectada nesta conta de teste.';return;}
   status.textContent='Pavimentos e ambientes projetados da sua conta. Planta 3D e dispositivos não estão conectados.';
   if(!valid(state)){feedback.textContent='Não foi possível ler a estrutura dos ambientes. Atualize para tentar novamente.';feedback.setAttribute('role','alert');return;}
-  const canEdit=editable();if(canEdit){const toggle=button(editing?'Concluir edição':'Editar ambientes',()=>{editing=!editing;proposal=null;render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
+  const canEdit=editable();if(canEdit){const toggle=button(editing?'Concluir edição':'Editar ambientes',()=>{editing=!editing;proposal=null;if(!editing&&refreshPending)refresh();else render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
   body.append(e('h2','Pavimentos e ambientes'),e('p','Esta organização representa seu projeto e não aciona aparelhos.'));
   if(!state.floors.length&&!state.rooms.length)body.append(e('p','Nenhum pavimento ou ambiente projetado ainda.'));
   if(editing&&canEdit){
@@ -118,6 +122,7 @@ function mountProjectedStructure({root,status,toolbar,e,profile,request,structur
   if(proposal&&canEdit){const review=e('section',null,{className:'c4-confirm'});review.setAttribute('aria-live','polite');review.append(e('h3','Revisar edição'),e('p',describeCommand(proposal.command,state)),e('p','A mudança será salva apenas na organização da sua conta.'),button('Confirmar edição',confirm),button('Cancelar',()=>{proposal=null;render();}));body.append(review);reviewNode=review;}
  }
  render();
+ return {refresh};
 }
 
-async function api(path,{method='GET',body}={}){const r=await fetch(path,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||'Falha de carregamento');return j;}
+async function api(path,{method='GET',body}={}){const r=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||'Falha de carregamento');return j;}

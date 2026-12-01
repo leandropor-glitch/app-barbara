@@ -1,6 +1,6 @@
 import {mountBarbara} from '/app-barbara/assets/barbara-orbital.mjs';
 /* Isolated release: PRODUCT cookie, existing Gemini runtime, canonical eye. */
-import {LiveSession} from './voice-runtime/live.mjs';
+import {LiveSession} from './voice-runtime/live.mjs?v=refresh1';
 import {confirmCommand,actionLabel} from './voice-runtime/control.mjs';
 import {usageObservation} from './voice-runtime/usage-observer.mjs';
 const $=id=>document.getElementById(id),hud=$('hud'),talk=$('talk'),status=$('statusText');

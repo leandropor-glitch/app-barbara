@@ -1,5 +1,5 @@
 import './inicio.js';
-import {LiveSession} from './voice-runtime/live.mjs';
+import {LiveSession} from './voice-runtime/live.mjs?v=refresh1';
 import {confirmCommand, actionLabel} from './voice-runtime/control.mjs';
 
 const mic = document.getElementById('dashboardMic');

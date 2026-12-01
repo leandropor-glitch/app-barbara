@@ -1,4 +1,4 @@
-import {isFelyxTool,dispatchFelyxTool} from './felyx-tools.mjs';
+import {isFelyxTool,dispatchFelyxTool} from './felyx-tools.mjs?v=refresh1';
 import {prepareCommand} from './control.mjs';
 import {validateCards,brasilDate} from './cards.mjs';
 export function buildSetup(profile,config={}){

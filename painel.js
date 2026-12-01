@@ -7,11 +7,28 @@ const safe=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}cat
 const VIEWS=['barbara','geral','casa','casa4d','noticias','cotacoes','config','upgrade'];
 const PLANS=['Starter','Pro','Full'];
 let profile=null,NEWS=[],newsFilter='tudo';
+let houseView=null,houseViewReady=Promise.resolve(),houseRefreshTask=null,houseRefreshPending=false,projectedRefreshPending=false;
+// One reader loop per document: a mutation during an active read queues a fresh pass.
+function refreshHouseViews(event){
+ if(!profile)return Promise.resolve();
+ houseRefreshPending=true;
+ if(event?.detail?.source!=='projected-editor')projectedRefreshPending=true;
+ if(houseRefreshTask)return houseRefreshTask;
+ houseRefreshTask=(async()=>{
+  do{
+   houseRefreshPending=false;const refreshProjected=projectedRefreshPending;projectedRefreshPending=false;
+   await Promise.allSettled([loadHouse(),houseViewReady.then(()=>refreshProjected?houseView?.refresh?.({automatic:true}):undefined)]);
+  }while(houseRefreshPending);
+ })().finally(()=>{houseRefreshTask=null;});
+ return houseRefreshTask;
+}
+addEventListener('barbara:structure-changed',refreshHouseViews);
+addEventListener('pageshow',event=>{if(event.persisted)refreshHouseViews();});
 function ir(){
  const hash=location.hash.slice(1);
  let target=hash==='planos'?'upgrade':VIEWS.includes(hash)?hash:'barbara';
  if(target==='upgrade') $('#upgradeTitle').textContent='Consumo dos testes';
- if(target==='casa4d' && profile && profile.plano!=='Full'){
+ if(target==='casa4d' && profile && profile.plano!=='Full' && profile.capabilities?.projectedStructure!==true){
   if(PLANS.includes(profile.plano)) {
    $('#upgradeTitle').textContent='Seu plano não inclui Casa 4D';
    target='upgrade';
@@ -23,13 +40,13 @@ function ir(){
  scrollTo(0,0);
 }
 function planGates(){
- const eligible=profile.plano==='Full';
+ const eligible=profile.plano==='Full'||profile.capabilities?.projectedStructure===true;
  const next=PLANS.includes(profile.plano)?PLANS[PLANS.indexOf(profile.plano)+1]:null;
  $('#casa4dEntitlement').textContent=eligible?'Abra seu projeto em 4D':'Seu plano não inclui Casa 4D';
  $('#usageOffer').textContent='Consumo dos testes ↗';
  ir();
 }
-addEventListener('hashchange',ir);ir();
+addEventListener('hashchange',()=>{ir();if(['geral','casa','casa4d'].includes(document.documentElement.dataset.screen))refreshHouseViews();});ir();
 function formatDate(value) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleString('pt-BR', {
@@ -50,7 +67,7 @@ function newsRender(){
 $('#newsF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;newsFilter=b.dataset.c;$$('#newsF button').forEach(x=>x.classList.toggle('on',x===b));newsRender()});
 function financeURL(item){const symbols={'USD-BRL':'USD-BRL','EUR-BRL':'EUR-BRL','BTC-USD':'BTC-USD','BTC-BRL':'BTC-BRL','IBOV:INDEXBVMF':'IBOV:INDEXBVMF','.INX:INDEXSP':'.INX:INDEXSP','.IXIC:INDEXNASDAQ':'.IXIC:INDEXNASDAQ'};if(symbols[item.symbol])return 'https://www.google.com/finance/quote/'+symbols[item.symbol];const t=item.title.toUpperCase();const pair=t.includes('IBOV')?'IBOV:INDEXBVMF':t.includes('S&P')?'.INX:INDEXSP':t.includes('NASDAQ')?'.IXIC:INDEXNASDAQ':t.includes('BTC')||t.includes('BITCOIN')?(t.includes('BRL')?'BTC-BRL':'BTC-USD'):t.includes('EUR')||t.includes('EURO')?'EUR-BRL':t.includes('USD')||t.includes('DÓLAR')?'USD-BRL':null;return pair?'https://www.google.com/finance/quote/'+pair:'https://www.google.com/finance/?q='+encodeURIComponent(item.title)}
 async function panels(){if(document.hidden||!profile)return;try{const r=await fetch('/barbara/api/ia/paineis',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error();const j=await r.json(),p=j.panels||[];const news=p.find(x=>x.kind==='noticias'),market=p.find(x=>x.kind==='mercado');NEWS=news?.items||[];newsRender();$('#newsAt').textContent=news?(j.shared?'Fonte compartilhada · ':'Leitura salva em ')+new Date(news.observedAt).toLocaleString('pt-BR'):'Ainda não há leitura de notícias salva.';const html=(market?.items||[]).map(x=>`<a class="cot" href="${esc(financeURL(x))}" target="_blank" rel="noopener noreferrer"><span class="cn">${esc(x.title)}</span><b class="cv">${esc(Number(x.value).toLocaleString('pt-BR'))} ${esc(x.unit)}</b><span class="cc">${esc(formatChange(x.change))} · ${esc(formatDate(x.date))}</span></a>`).join('')||'<p>Nenhuma cotação carregada ainda.</p>';const quote=market?.items?.[0];$('#quoteHighlight').textContent=quote?`${quote.title} · ${Number(quote.value).toLocaleString('pt-BR')} ${quote.unit} · ${formatChange(quote.change)}`:'Nenhuma cotação carregada.';$('#cotAll').innerHTML=html;$('#cotAt').textContent=market?(j.shared?'Fonte compartilhada · ':'Leitura salva em ')+new Date(market.observedAt).toLocaleString('pt-BR'):'Ainda não há leitura de mercado salva.'}catch{if(!NEWS.length)$('#newsHighlight').textContent='Notícias indisponíveis. Tentaremos novamente.';if(!$('#cotAll').querySelector('.cot'))$('#quoteHighlight').textContent='Cotações indisponíveis. Tentaremos novamente.';for(const id of ['newsAll','cotAll'])if(!$('#'+id).textContent.trim()||$('#'+id).querySelector('.sk'))$('#'+id).textContent='Não foi possível carregar. Tentaremos novamente.'}}
-let houseEntities=[],pendingCommands=[],commandBusy=false;
+let houseEntities=[],pendingCommands=[],commandBusy=false,houseReadVersion=0;
 async function apiHouse(body){const r=await fetch('/barbara/api/ia/comando',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||'comando_indisponivel');return j}
 async function prepareCommands(entities,action){if(commandBusy)return;commandBusy=true;pendingCommands=[];$('#houseExecute').disabled=true;$('#houseCommandResult').textContent='Preparando os comandos, sem acionar aparelhos…';$('#houseConfirmText').textContent=(action==='off'?'Desligar':action==='on'?'Ligar':'Ativar')+' '+entities.map(x=>x.name||x.entity_id).join(', ')+'?';$('#houseConfirm').showModal();try{for(const e of entities){const j=await apiHouse({phase:'prepare',deviceId:e.entity_id,action,value:null,idempotencyKey:crypto.randomUUID()});if(j.status!=='confirmation_required')throw Error('confirmacao_nao_disponivel');pendingCommands.push(j)}$('#houseCommandResult').textContent='Revise os aparelhos. Nada foi acionado.';$('#houseExecute').disabled=false}catch{$('#houseCommandResult').textContent='Não foi possível preparar este comando. Nenhum aparelho foi acionado.';pendingCommands=[]}finally{commandBusy=false}}
 $('#houseCancel').addEventListener('click',()=>{if(commandBusy)return;pendingCommands=[];$('#houseConfirm').close()});
@@ -60,10 +77,12 @@ function canSwitch(item) {
  return ['light','switch','fan','media_player'].includes(item.domain) && !['unknown','unavailable'].includes(item.state);
 }
 async function loadHouse(){
+ const readVersion=++houseReadVersion;
  const [live, saved]=await Promise.all([
   fetch('/barbara/api/casa/catalogo',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('/barbara/api/casa/estrutura',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
  ]);
+ if(readVersion!==houseReadVersion)return;
  houseEntities=Array.isArray(live?.entities)?live.entities:[];
  const houseConnected=live?.connected===true||(live?.connected!==false&&profile?.capabilities?.catalog!==false&&houseEntities.length>0);
  if(!houseConnected)houseEntities=[];
@@ -202,11 +221,14 @@ window.palanteerProfile.then(async p=>{
  usageDetails();
  loadHouse();
  panels();
- if(p.plano!=='Full')return;
- try{
-  const module=await import('./casa4d-dashboard.mjs?v=projected1');
-  module.mountCasa4D({root:$('#casa4dMount'),profile:p});
- }catch{$('#casa4dMount').textContent='Não foi possível carregar a planta. Atualize para tentar novamente.';}
+ if(p.plano!=='Full'&&p.capabilities?.projectedStructure!==true)return;
+ houseViewReady=(async()=>{
+  try{
+   const module=await import('./casa4d-dashboard.mjs?v=projected2');
+   houseView=await module.mountCasa4D({root:$('#casa4dMount'),profile:p});
+  }catch{$('#casa4dMount').textContent='Não foi possível carregar a planta. Atualize para tentar novamente.';}
+ })();
+ await houseViewReady;
 }).catch(()=>{
  for(const id of ['houseState','houseRooms','casa4dMount','newsAll','cotAll']) $('#'+id).textContent='Entre na sua conta para carregar estes dados.';
 });

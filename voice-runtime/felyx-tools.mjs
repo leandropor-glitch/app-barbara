@@ -11,7 +11,11 @@ export async function dispatchFelyxTool(api,name,args={},navigate=defaultNavigat
   }
   const data=await api('/barbara/api/ia/ferramenta','POST',{name,args});
   if (!data || typeof data !== 'object') throw Error('Resposta inválida da ferramenta.');
-  return data.result ?? data;
+  const result=data.result ?? data;
+  if(name==='ambientes' && ['criar','renomear','excluir'].includes(args.operacao) && result?.ok===true && result?.saved===true && Number.isInteger(result.revision) && result.revision>0){
+    globalThis.dispatchEvent?.(new CustomEvent('barbara:structure-changed',{detail:{source:'voice',tool:name,operation:args.operacao,revision:result.revision}}));
+  }
+  return result;
 }
 function defaultNavigate(tela) {
   const hud=document.getElementById('hud');
