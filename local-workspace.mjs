@@ -1,9 +1,9 @@
-import {mountBarbara} from '/app-barbara/assets/barbara-orbital.mjs';
+import {mountBarbara} from '/app-barbara/assets/barbara-orbital.mjs?v=nucleo20261201';
 import {read,save,put,remove,valid} from './local-store.mjs';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=read(localStorage),tab='home',undo=null;
 document.documentElement.dataset.localApp='';
-const orbital=mountBarbara($('#olho'));addEventListener('pagehide',()=>orbital.destroy(),{once:true});
+const orbital=mountBarbara($('#olho')); // Renderer owns lifecycle, including bfcache.
 $('#plano').textContent='No seu aparelho';$('#avatar').textContent='B';
 $('#side').hidden=true;$('#burger').hidden=true;
 $('.dashboard-heading').hidden=true;$('#barbaraChat').hidden=true;
@@ -17,7 +17,7 @@ nav.addEventListener('click',e=>{const b=e.target.closest('[data-local-tab]');if
 const dialog=document.createElement('dialog');dialog.className='local-dialog';document.body.append(dialog);
 function notice(text){status.textContent=text;}
 function commit(next){try{save(localStorage,next);state=next;render();notice('Salvo neste aparelho.');return true;}catch{notice('O navegador não conseguiu salvar. Exporte uma cópia antes de sair.');return false;}}
-document.querySelector('a[aria-label="Bárbara · ICONIC, início"]')?.addEventListener('click',e=>{e.preventDefault();show('home')});
+document.querySelector('a[aria-label="Bárbara, início"]')?.addEventListener('click',e=>{e.preventDefault();show('home')});
 function show(value){tab=value;render();document.querySelector('main').scrollTop=0;}
 const kinds={rooms:['Ambientes','Novo ambiente','Nome do ambiente','Pavimento e observações'],scenes:['Cenas','Nova cena','Nome da cena','Ações que a cena deverá executar'],routines:['Rotinas','Nova rotina','Nome da rotina','Horário, dias e ação desejada'],notes:['Memória','Nova preferência','Nome da preferência','O que a Bárbara deverá lembrar']};
 function render(){

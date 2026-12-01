@@ -1,9 +1,9 @@
-import {mountBarbara} from '/app-barbara/assets/barbara-orbital.mjs';
+import {mountBarbara} from '/app-barbara/assets/barbara-orbital.mjs?v=nucleo20261201';
 (()=>{
 const $=s=>document.querySelector(s);
 const olho=mountBarbara($('#olho'));
 window.barbaraDashboardOrbital=olho;
-addEventListener('pagehide',()=>olho.destroy(),{once:true});
+// The renderer owns pagehide/pageshow so bfcache restores animation.
 window.palanteerProfile=fetch('/barbara/api/ia/perfil',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('perfil_indisponivel');const p=await r.json();if(!p.authenticated)throw Error('nao_autenticado');$('#plano').textContent=p.plano||'Plano não confirmado';if(p.nome_cliente){$('#ola').textContent='Olá, '+p.nome_cliente.split(' ')[0]+'!';$('#avatar').textContent=p.nome_cliente[0].toUpperCase()}document.querySelectorAll('.nomeIA').forEach(el=>el.textContent='Bárbara');return p});
 window.palanteerProfile.catch(()=>{$('#plano').textContent='Entrar';$('#olaSub').textContent='Entre na sua conta para carregar seus dados.'});
 /* Identidade Bárbara fixa; apenas o nome do cliente vem da conta. */

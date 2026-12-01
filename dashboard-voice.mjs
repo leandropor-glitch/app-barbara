@@ -1,4 +1,4 @@
-import './inicio.js';
+import './inicio.js?v=nucleo20261201';
 import {LiveSession} from './voice-runtime/live.mjs?v=refresh1';
 import {confirmCommand, actionLabel} from './voice-runtime/control.mjs';
 
@@ -92,7 +92,7 @@ if (mic && status) {
       });
       session = current;
       mic.setAttribute('aria-pressed','true');
-      try { await current.start(true); if(session===current&&current.active)current.text('Cumprimente brevemente em português, apresente-se como Bárbara da Iconic e pergunte em que pode ajudar.'); }
+      try { await current.start(true); if(session===current&&current.active)current.text('Cumprimente brevemente em português, apresente-se como Bárbara e pergunte em que pode ajudar.'); }
       catch (error) { if (!session || session === current) status.textContent = error.message; }
     });
   }).catch(() => { status.textContent = 'Entre na sua conta para conversar.'; mic.disabled=false; mic.setAttribute('aria-label','Entrar para conversar com Bárbara'); mic.addEventListener('click',()=>location.assign('/app-barbara/login/')); });

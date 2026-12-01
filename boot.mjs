@@ -1,3 +1,4 @@
 const local=new URL(location.href).searchParams.get('visual')==='1';
-if(local) await import('./local-workspace.mjs?v=1');
-else {await import('./inicio.js');await Promise.all([import('./painel.js?v=phone1&refresh=1'),import('./dashboard-voice.mjs?v=refresh1'),import('./barbara-chat.mjs?v=refresh1'),import('/app-barbara/assets/barbara-visuals.mjs')]);}
+if(local) await import('./local-workspace.mjs?v=nucleo20261201');
+else {await import('./inicio.js?v=nucleo20261201');await Promise.all([import('./painel.js?v=nucleo20261201'),import('./dashboard-voice.mjs?v=nucleo20261201'),import('./barbara-chat.mjs?v=nucleo20261201')]);}
+await import('/app-barbara/assets/barbara-visuals.mjs?v=nucleo20261201');

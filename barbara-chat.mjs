@@ -1,4 +1,4 @@
-import './inicio.js';
+import './inicio.js?v=nucleo20261201';
 import {api} from '/app-barbara/assets/api.mjs';
 const form=document.getElementById('barbaraChat'),input=document.getElementById('barbaraQuestion'),answer=document.getElementById('barbaraAnswer'),button=form.querySelector('button');
 button.disabled=true;

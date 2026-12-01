@@ -1,5 +1,5 @@
 {
-  "name": "Bárbara iConic",
+  "name": "Bárbara",
   "short_name": "Bárbara",
   "lang": "pt-BR",
   "start_url": "/app-barbara/",
@@ -9,8 +9,10 @@
   "background_color": "#0A1334",
   "icons": [
     {
-      "src": "assets/barbara-icon.png",
-      "type": "image/png"
+      "src": "assets/barbara-icon.png?v=nucleo20261201",
+      "type": "image/png",
+      "sizes": "1024x1024",
+      "purpose": "any"
     }
   ]
 }

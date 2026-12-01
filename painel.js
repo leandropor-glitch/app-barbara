@@ -1,4 +1,4 @@
-import './inicio.js';
+import './inicio.js?v=nucleo20261201';
 import {mountPhoneEditor} from './account-phone.mjs?v=phone1';
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -190,7 +190,7 @@ async function usageDetails(){
 }
 async function accountDetails(){
  const next=PLANS.includes(profile.plano)?PLANS[PLANS.indexOf(profile.plano)+1]:null;
- $('#planStatus').textContent=profile.test_mode?'Acesso de teste da ICONIC · sem cobrança.':(profile.plano?`Seu plano atual é ${profile.plano}.`:'Plano indisponível.');
+ $('#planStatus').textContent=profile.test_mode?'Acesso de teste da Bárbara · sem cobrança.':(profile.plano?`Seu plano atual é ${profile.plano}.`:'Plano indisponível.');
  try{
   const response=await fetch('/barbara/api/conta',{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('conta');
