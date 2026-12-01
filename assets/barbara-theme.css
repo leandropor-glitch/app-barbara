@@ -1,4 +1,4 @@
-/* Bárbara palette; orbital geometry and colors live in the approved renderer. */
+/* Barbara iA palette; orbital geometry and colors live in the approved renderer. */
 :root{--bg:#0A1334;--bg2:#101D43;--card:#132147;--card2:#17274F;--line:#29416B;--line2:#3B5680;--fg:#F5F8FF;--mute:#AEC0D8;--dim:#91A7C5;--c1:#DA6F3B;--c2:#52C8ED;--c3:#267BA8;--accent:#DA6F3B;--accent-rgb:218,111,59;--accent-ink:#0A1334;--grad:linear-gradient(90deg,#DA6F3B,#FFB184);--gradA:linear-gradient(90deg,#DA6F3B,#FFB184,#F5F8FF,#DA6F3B);color-scheme:dark}
 body{background-color:#0A1334;color:#F5F8FF}.fundo{background:radial-gradient(65% 45% at 55% 0%,rgba(38,123,168,.22),transparent 75%),radial-gradient(45% 35% at 90% 35%,rgba(218,111,59,.09),transparent 75%)}
 .logo{display:flex;align-items:center;gap:7px}.barbara-mark{display:block;width:56px;height:56px;flex:none;pointer-events:none}.logo .barbara-mark{width:54px;height:48px}.brand-text{display:flex;flex-direction:column;line-height:1.08;letter-spacing:.15em}.brand-text small{font:500 9px/1.8 var(--body,system-ui);letter-spacing:.32em;color:var(--c1)}

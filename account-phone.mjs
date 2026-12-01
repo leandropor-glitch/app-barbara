@@ -34,7 +34,7 @@ export function mountPhoneEditor(root, account, {fetcher = (...args) => fetch(..
   const help = doc.createElement('p');
   help.id = 'accountPhoneHelp';
   help.className = 'account-phone-help';
-  help.textContent = 'Use este número com a senha da sua conta Bárbara. A confirmação por SMS ainda não está disponível.';
+  help.textContent = 'Use este número com a senha da sua conta Barbara iA. A confirmação por SMS ainda não está disponível.';
   const button = doc.createElement('button');
   button.type = 'submit';
   button.className = 'btn pri';
@@ -73,7 +73,7 @@ export function mountPhoneEditor(root, account, {fetcher = (...args) => fetch(..
       }
       if (!data.conta || typeof data.conta.telefone !== 'string' || data.conta.tel_ok !== false) throw new Error('Unexpected phone response');
       input.value = data.conta.telefone;
-      status.textContent = 'Telefone salvo. Você já pode usá-lo para entrar com sua senha da Bárbara. Número ainda não verificado por SMS.';
+      status.textContent = 'Telefone salvo. Você já pode usá-lo para entrar com sua senha da Barbara iA. Número ainda não verificado por SMS.';
       onSaved(data);
     } catch {
       status.textContent = 'Não foi possível salvar o telefone. Confira sua conexão e tente novamente.';

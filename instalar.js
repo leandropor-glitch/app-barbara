@@ -71,10 +71,10 @@
     }
     if(!ios && !android && !adiado){corpo.push(el('p',{},['No menu do navegador, procure a opção de criar atalho ou instalar esta página, quando disponível. Você também pode salvar este endereço nos favoritos.']));}
     corpo.push(el('a',{href:linkAtalho()},['Abrir endereço do atalho']));
-    corpo.push(el('p',{},['O atalho abre a Bárbara. Se a sessão expirar, entre novamente na sua conta.']));
+    corpo.push(el('p',{},['O atalho abre a Barbara iA. Se a sessão expirar, entre novamente na sua conta.']));
     var fechar = el('button', { type:'button', 'class':'fechar', 'aria-label':'Fechar' }, ['×']);
     fechar.addEventListener('click', function(){ gravar(FECHADO, '1'); esconder(); });
-    card.replaceChildren.apply(card, [fechar, el('h2', { id:'instalarTitulo' }, ['Leve a Bárbara para a tela inicial'])].concat(corpo));
+    card.replaceChildren.apply(card, [fechar, el('h2', { id:'instalarTitulo' }, ['Leve a Barbara iA para a tela inicial'])].concat(corpo));
   }
   function copiaAntiga(t){
     try{ var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';

@@ -1,5 +1,5 @@
-import './inicio.js?v=nucleo20261201';
-import {mountPhoneEditor} from './account-phone.mjs?v=phone1';
+import './inicio.js?v=final20261201';
+import {mountPhoneEditor} from './account-phone.mjs?v=final20261201';
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,16 +190,16 @@ async function usageDetails(){
 }
 async function accountDetails(){
  const next=PLANS.includes(profile.plano)?PLANS[PLANS.indexOf(profile.plano)+1]:null;
- $('#planStatus').textContent=profile.test_mode?'Acesso de teste da Bárbara · sem cobrança.':(profile.plano?`Seu plano atual é ${profile.plano}.`:'Plano indisponível.');
+ $('#planStatus').textContent=profile.test_mode?'Acesso de teste da Barbara iA · sem cobrança.':(profile.plano?`Seu plano atual é ${profile.plano}.`:'Plano indisponível.');
  try{
   const response=await fetch('/barbara/api/conta',{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('conta');
   const account=await response.json(),c=account.conta;
   if(!c)throw Error('conta');
-  $('#accountDetails').innerHTML=`<dl class="account-data"><dt>Nome</dt><dd>${esc(c.nome)}</dd><dt>Assistente</dt><dd>${'Bárbara'}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd><dt>Telefone</dt><dd id="accountPhoneValue">${esc(c.telefone||'Não informado')}</dd><dt>Conexão da casa</dt><dd>${esc(account.casa?.hub||'Não conectada')}</dd></dl>`;
+  $('#accountDetails').innerHTML=`<dl class="account-data"><dt>Nome</dt><dd>${esc(c.nome)}</dd><dt>Assistente</dt><dd>${'Barbara iA'}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd><dt>Telefone</dt><dd id="accountPhoneValue">${esc(c.telefone||'Não informado')}</dd><dt>Conexão da casa</dt><dd>${esc(account.casa?.hub||'Não conectada')}</dd></dl>`;
   mountPhoneEditor($('#accountDetails'),c,{onSaved:updated=>{ $('#accountPhoneValue').textContent=updated.conta.telefone; }});
  } catch {$('#accountDetails').textContent='Não foi possível consultar a conta.';}
- if(profile.test_mode){$('#planCatalog').textContent='Os limites deste acesso são para validar a experiência da Bárbara. Não há contratação ou alteração de plano nesta prévia.';return;}
+ if(profile.test_mode){$('#planCatalog').textContent='Os limites deste acesso são para validar a experiência da Barbara iA. Não há contratação ou alteração de plano nesta prévia.';return;}
  try{
   if(!next){
    $('#planCatalog').textContent=profile.plano==='Full'?'Consulte o consumo disponível para sua conta.':'As opções de upgrade estão indisponíveis.';
@@ -229,8 +229,9 @@ window.palanteerProfile.then(async p=>{
   }catch{$('#casa4dMount').textContent='Não foi possível carregar a planta. Atualize para tentar novamente.';}
  })();
  await houseViewReady;
-}).catch(()=>{
- for(const id of ['houseState','houseRooms','casa4dMount','newsAll','cotAll']) $('#'+id).textContent='Entre na sua conta para carregar estes dados.';
+}).catch(error=>{
+ const message=error.status===401?'Entre na sua conta para carregar estes dados.':error.status===403?'Seu acesso está indisponível.':'Não foi possível conectar. Atualize a página para tentar novamente.';
+ for(const id of ['houseState','houseRooms','casa4dMount','newsAll','cotAll']) $('#'+id).textContent=message;
 });
 const timer=setInterval(panels,60000);addEventListener('visibilitychange',()=>{if(!document.hidden)panels()});addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 })();

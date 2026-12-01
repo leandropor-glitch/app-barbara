@@ -1,4 +1,4 @@
-import {mountBarbara} from './barbara-orbital.mjs?v=nucleo20261201';
+import {mountBarbara} from './barbara-orbital.mjs?v=final20261201';
 // The renderer itself pauses/resumes bfcache and disposes a real page exit.
 const mounted=new Map();
 function mountAll(){

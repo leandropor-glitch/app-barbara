@@ -25,7 +25,7 @@
         const access = await load('/barbara/api/access');
         if (access.granted && access.order_id === order.id) {
           status.textContent = 'Pagamento confirmado';
-          detail.textContent = 'Parabéns! Seu plana Bárbara foi contratado. A ativação da Bárbara leva até 24 horas.';
+          detail.textContent = 'Parabéns! Seu plana Barbara iA foi contratado. A ativação da Barbara iA leva até 24 horas.';
           const next = document.createElement('a');
           next.href = '/app-barbara/onboarding/';
           next.textContent = 'Configurar meu assistente';
