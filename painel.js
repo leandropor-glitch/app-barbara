@@ -197,7 +197,9 @@ async function accountDetails(){
   const account=await response.json(),c=account.conta;
   if(!c)throw Error('conta');
   $('#accountDetails').innerHTML=`<dl class="account-data"><dt>Nome</dt><dd>${esc(c.nome)}</dd><dt>Assistente</dt><dd>${'Barbara iA'}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd><dt>Telefone</dt><dd id="accountPhoneValue">${esc(c.telefone||'Não informado')}</dd><dt>Conexão da casa</dt><dd>${esc(account.casa?.hub||'Não conectada')}</dd></dl>`;
-  mountPhoneEditor($('#accountDetails'),c,{onSaved:updated=>{ $('#accountPhoneValue').textContent=updated.conta.telefone; }});
+  if(account.personal_access===true){
+   const change=document.createElement('a');change.className='btn';change.href='/app-barbara/login/senha.html';change.textContent='Alterar senha';$('#accountDetails').append(change);
+  } else mountPhoneEditor($('#accountDetails'),c,{onSaved:updated=>{ $('#accountPhoneValue').textContent=updated.conta.telefone; }});
  } catch {$('#accountDetails').textContent='Não foi possível consultar a conta.';}
  if(profile.test_mode){$('#planCatalog').textContent='Os limites deste acesso são para validar a experiência da Barbara iA. Não há contratação ou alteração de plano nesta prévia.';return;}
  try{

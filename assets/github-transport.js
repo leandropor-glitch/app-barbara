@@ -3,7 +3,7 @@
  'use strict';
  if(location.origin!=='https://leandropor-glitch.github.io'||!location.pathname.startsWith('/app-barbara/'))return;
  const send=window.fetch.bind(window),key='barbara.github.session.v1',origin='https://www.vinciautomacao.com';
- const issuers=new Set(['/barbara/api/conta/entrar','/barbara/api/conta/criar','/barbara/api/conta/entrada']);
+ const issuers=new Set(['/barbara/api/conta/entrar','/barbara/api/conta/criar','/barbara/api/conta/entrada','/barbara/api/conta/pessoal']);
  const invalidSession=new Set(['sessao_necessaria','sessao_invalida','sessao_expirada','sem_conta','session_required','invalid_session','session_expired']);
  const valid=a=>a&&a.tokenType==='Bearer'&&/^[A-Za-z0-9_-]{32,256}$/.test(a.accessToken)&&Number.isFinite(a.expiresAt)&&a.expiresAt>Date.now()/1000;
  function read(store){try{return JSON.parse(store.getItem(key)||'null')}catch{return null}}
