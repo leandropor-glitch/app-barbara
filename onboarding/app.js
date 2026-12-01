@@ -6,7 +6,7 @@ form.addEventListener('submit',async event=>{
  if(password.length>128){status.textContent='A senha pode ter no máximo 128 caracteres.';return;}
  button.disabled=true;status.textContent='Criando seu acesso…';
  try{
-  await api('/barbara/api/conta/criar','POST',{nome:form.elements.nome.value.trim(),email:form.elements.email.value.trim(),senha:password,codigo:form.elements.codigo.value,nome_ia:'Bárbara'});
+  await api('/barbara/api/conta/criar','POST',{nome:form.elements.nome.value.trim(),email:form.elements.email.value.trim(),senha:password,codigo:form.elements.codigo.value,nome_ia:'Barbara iA'});
   form.elements.senha.value='';form.elements.codigo.value='';location.assign('/app-barbara/');
  }catch(error){status.textContent=error.message;}
  finally{button.disabled=false;}
