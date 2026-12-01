@@ -1,3 +1,13 @@
-import {api} from '/app-barbara/assets/api.mjs';
+import {api} from '/app-barbara/assets/api.mjs?v=password1';
 const form=document.getElementById('signupForm'),status=document.getElementById('status');
-form.addEventListener('submit',async event=>{event.preventDefault();const button=form.querySelector('button');if(form.elements.senha.value.length<10||form.elements.senha.value.length>128){status.textContent='Use uma senha entre 10 e 128 caracteres.';return;}button.disabled=true;status.textContent='Criando seu acesso…';try{await api('/barbara/api/conta/criar','POST',{nome:form.elements.nome.value.trim(),email:form.elements.email.value.trim(),senha:form.elements.senha.value,codigo:form.elements.codigo.value,nome_ia:'Bárbara'});location.assign('/app-barbara/')}catch(error){status.textContent=error.message}finally{form.elements.senha.value='';form.elements.codigo.value='';button.disabled=false}});
+form.addEventListener('submit',async event=>{
+ event.preventDefault();const button=form.querySelector('button'),password=form.elements.senha.value;
+ if(!password.length){status.textContent='Preencha a senha.';return;}
+ if(password.length>128){status.textContent='A senha pode ter no máximo 128 caracteres.';return;}
+ button.disabled=true;status.textContent='Criando seu acesso…';
+ try{
+  await api('/barbara/api/conta/criar','POST',{nome:form.elements.nome.value.trim(),email:form.elements.email.value.trim(),senha:password,codigo:form.elements.codigo.value,nome_ia:'Bárbara'});
+  form.elements.senha.value='';form.elements.codigo.value='';location.assign('/app-barbara/');
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+});
