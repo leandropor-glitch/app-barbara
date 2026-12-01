@@ -4,6 +4,7 @@ import {buildProjectScene} from './casa4d-view/project-scene.mjs';
 import {listFloors} from './casa4d-view/geometry-scene.mjs';
 import {modelHouse} from './casa4d-view/demo.mjs';
 import {prepareCommand,confirmCommand} from './casa4d-view/control.mjs';
+import {parseHouseRequest,describeCommand} from './house-speech.mjs';
 export async function mountCasa4D({root,profile,request=api}){
  const e=(tag,text,attrs={})=>{const n=document.createElement(tag);if(text)n.textContent=text;Object.assign(n,attrs);return n;};
  root.replaceChildren();root.classList.add('pal-casa4d');
@@ -12,10 +13,18 @@ export async function mountCasa4D({root,profile,request=api}){
  let disposed=false,scene,renderer,controls,observer,frame,group,context=null,project,states={},full=profile?.plano==='Full';
  const cleanup=()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();controls?.dispose();scene?.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});renderer?.dispose();root.replaceChildren();};
  const toolbar=e('div',null,{className:'c4-toolbar'});root.append(toolbar);
- if(profile?.test_mode&&profile?.capabilities?.catalog===false){status.textContent='Nenhuma planta ou casa conectada nesta conta de teste.';return {destroy:cleanup};}
  function editor(){let wrap=root.querySelector('.c4-editor');if(wrap){wrap.hidden=!wrap.hidden;return;}wrap=e('section',null,{className:'c4-editor'});wrap.append(e('h3','Configurar Casa 4D'),e('p','Anexe sua planta, confira os nomes dos cômodos e veja sua casa em volume.'));const iframe=e('iframe',null,{src:'/app-barbara/casa4d/?configurar=1',title:'Editor autenticado Casa 4D',loading:'lazy'});wrap.append(iframe);root.append(wrap);}
  try{
   if(!profile)profile=await request('/barbara/api/ia/perfil');full=profile?.plano==='Full';
+  // Planned rooms belong to this account even when the physical catalog is unavailable.
+  if(profile?.test_mode || profile?.capabilities?.catalog===false || profile?.capabilities?.projectedStructure===true){
+   const structure=await request('/barbara/api/casa/estrutura');
+   if(disposed)return {destroy:cleanup};
+   if(structure?.projected===true || profile?.capabilities?.projectedStructure===true){
+    mountProjectedStructure({root,status,toolbar,e,profile,request,structure,isDisposed:()=>disposed});
+   }else status.textContent='Nenhuma planta ou casa conectada nesta conta de teste.';
+   return {destroy:cleanup};
+  }
   if(full){context=await request('/barbara/api/casa4d/context');const result=await request('/barbara/api/casa4d/project');project=result.project;if(!project){status.textContent='Sua Casa 4D está pronta para configurar.';toolbar.append(e('a','Configurar no onboarding',{href:'/app-barbara/onboarding/?retomar=casa4d'}));return {destroy:cleanup};}project={...project,catalog:context.catalog};try{states=(await request('/barbara/api/casa4d/devices/states')).states||{};}catch{states={};}}
   else project=modelHouse();
  }catch(err){status.textContent='Não foi possível abrir sua Casa 4D: '+err.message;return {destroy:cleanup};}
@@ -57,4 +66,58 @@ export async function mountCasa4D({root,profile,request=api}){
  }catch(err){stage.replaceChildren(e('p','Visualização 3D indisponível: '+err.message));if(full)editor();}
  return {destroy:cleanup};
 }
+// Account-local organization only. This branch never initializes a demo, 3D, catalog or house command.
+function mountProjectedStructure({root,status,toolbar,e,profile,request,structure,isDisposed}){
+ let state=structure,editing=false,busy=false,error='',proposal=null,fresh=true,reviewNode=null;
+ const body=e('section',null,{className:'c4-projected'}),feedback=e('p',null,{role:'status'});
+ const rules=e('style');rules.textContent=`.c4-projected{overflow-wrap:anywhere}.c4-projected section{margin:16px 0;padding:14px;border:1px solid #ffffff1a;border-radius:16px}.c4-projected ul{padding-left:22px}.c4-projected form{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:14px 0}.c4-projected label{display:grid;gap:6px;flex:1 1 180px;min-width:0}.c4-projected input,.c4-projected textarea,.c4-projected select{box-sizing:border-box;max-width:100%;width:100%;font:inherit;font-size:16px;color:inherit;background:#111d36;border:1px solid #536383;border-radius:10px;padding:10px}.c4-projected textarea{min-height:90px;resize:vertical}.c4-projected :focus-visible{outline:2px solid #70eaff;outline-offset:2px}.c4-projected .c4-confirm{border-color:#70eaff}.c4-projected button{max-width:100%;white-space:normal}`;
+ root.append(rules,feedback,body);
+ const permitted=s=>s?.projected===true || profile?.capabilities?.projectedStructure===true;
+ function valid(s){return s&&Array.isArray(s.floors)&&Array.isArray(s.rooms)&&s.floors.every(f=>typeof f.id==='string'&&typeof f.name==='string')&&s.rooms.every(r=>typeof r.id==='string'&&typeof r.name==='string'&&typeof r.floorId==='string');}
+ function editable(){return permitted(state)&&valid(state)&&fresh&&profile?.capabilities?.layoutEditing===true&&Number.isInteger(state.revision)&&state.revision>=0;}
+ function button(label,fn){const b=e('button',label,{type:'button',disabled:busy});b.addEventListener('click',()=>{if(!busy&&!isDisposed())fn();});return b;}
+ function prepare(command){if(!editable()||busy||isDisposed())return;proposal={command,revision:state.revision};error='';render();const review=reviewNode;if(review){review.tabIndex=-1;review.focus?.({preventScroll:true});review.scrollIntoView?.({block:'nearest'});}}
+ function nameForm(parent,label,initial,command){const form=e('form'),field=e('label',label),input=e('input',null,{value:initial,maxLength:100,required:true,disabled:busy});field.append(input);form.append(field,e('button','Preparar edição',{type:'submit',disabled:busy}));form.addEventListener('submit',ev=>{ev.preventDefault();const name=input.value.trim();if(name)prepare(command(name));});parent.append(form);}
+ function moveForm(parent,label,items,value,command){const form=e('form'),field=e('label',label),select=e('select',null,{required:true,disabled:busy});for(const item of items)select.append(e('option',item.name,{value:item.id}));select.value=value;field.append(select);form.append(field,e('button','Preparar mudança',{type:'submit',disabled:busy}));form.addEventListener('submit',ev=>{ev.preventDefault();if(select.value)prepare(command(select.value));});parent.append(form);}
+ function message(err){return err?.message==='revision_conflict'?'Os ambientes mudaram. Atualize e prepare a edição novamente.':'Não foi possível salvar a edição. Atualize os ambientes para tentar novamente.';}
+ async function refresh(){
+  if(busy||isDisposed())return;busy=true;proposal=null;error='';render();
+  try{const next=await request('/barbara/api/casa/estrutura');if(!valid(next))throw Error('invalid_structure');state=next;fresh=true;}
+  catch{fresh=false;editing=false;error='Não foi possível atualizar os ambientes. A última leitura está preservada; tente atualizar novamente.';}
+  finally{busy=false;if(!isDisposed())render();}
+ }
+ async function confirm(){
+  if(busy||isDisposed()||!proposal||!editable())return;
+  const pending=proposal;if(pending.revision!==state.revision){proposal=null;error='Os ambientes mudaram. Prepare a edição novamente.';render();return;}
+  busy=true;error='';render();
+  try{const next=await request('/barbara/api/casa/editar',{method:'POST',body:{revision:pending.revision,confirmed:true,command:pending.command}});if(!valid(next)||!Number.isInteger(next.revision)||next.revision<=pending.revision)throw Error('invalid_structure');state=next;fresh=true;proposal=null;}
+  catch(err){fresh=false;editing=false;proposal=null;error=message(err);}
+  finally{busy=false;if(!isDisposed())render();}
+ }
+ function render(){
+  if(isDisposed())return;reviewNode=null;body.replaceChildren();toolbar.replaceChildren();feedback.textContent=error;feedback.setAttribute('role',error?'alert':'status');
+  toolbar.append(button(busy?'Atualizando…':'Atualizar ambientes',refresh));
+  if(!permitted(state)){status.textContent='Nenhuma planta ou casa conectada nesta conta de teste.';return;}
+  status.textContent='Pavimentos e ambientes projetados da sua conta. Planta 3D e dispositivos não estão conectados.';
+  if(!valid(state)){feedback.textContent='Não foi possível ler a estrutura dos ambientes. Atualize para tentar novamente.';feedback.setAttribute('role','alert');return;}
+  const canEdit=editable();if(canEdit){const toggle=button(editing?'Concluir edição':'Editar ambientes',()=>{editing=!editing;proposal=null;render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
+  body.append(e('h2','Pavimentos e ambientes'),e('p','Esta organização representa seu projeto e não aciona aparelhos.'));
+  if(!state.floors.length&&!state.rooms.length)body.append(e('p','Nenhum pavimento ou ambiente projetado ainda.'));
+  if(editing&&canEdit){
+   const form=e('form'),label=e('label','Pedido de edição'),input=e('textarea',null,{placeholder:'Criar ambiente Cinema no pavimento Térreo',maxLength:500,required:true,disabled:busy});label.append(input);form.append(label,e('button','Preparar pedido',{type:'submit',disabled:busy}));form.addEventListener('submit',ev=>{ev.preventDefault();try{prepare(parseHouseRequest(input.value,state));}catch(err){error=err.message;render();}});body.append(form);
+   body.append(e('p','Você também pode pedir para renomear um ambiente, mover um ambiente para outro pavimento ou mover um pavimento antes de outro. Revise antes de confirmar.'));
+   nameForm(body,'Novo pavimento','',name=>({op:'add_floor',name}));
+  }
+  for(const floor of state.floors){
+   const section=e('section'),rooms=state.rooms.filter(r=>r.floorId===floor.id);section.append(e('h3',floor.name),e('p',rooms.length+(rooms.length===1?' ambiente':' ambientes')));
+   if(editing&&canEdit){nameForm(section,'Nome do pavimento',floor.name,name=>({op:'rename',id:floor.id,name}));nameForm(section,'Novo ambiente','',name=>({op:'add_room',floorId:floor.id,name}));const others=state.floors.filter(f=>f.id!==floor.id);if(others.length)moveForm(section,'Mover pavimento antes de',others,others[0].id,beforeId=>({op:'move_floor',id:floor.id,beforeId}));}
+   if(rooms.length){const list=e('ul');for(const room of rooms){const item=e('li',room.name);if(editing&&canEdit){nameForm(item,'Nome do ambiente',room.name,name=>({op:'rename',id:room.id,name}));if(state.floors.length>1)moveForm(item,'Pavimento do ambiente',state.floors,room.floorId,floorId=>({op:'move_room',id:room.id,floorId}));}list.append(item);}section.append(list);}else section.append(e('p','Nenhum ambiente neste pavimento.'));
+   body.append(section);
+  }
+  const unassigned=state.rooms.filter(room=>!state.floors.some(f=>f.id===room.floorId));if(unassigned.length){const section=e('section'),list=e('ul');section.append(e('h3','Ambientes sem pavimento'));for(const room of unassigned)list.append(e('li',room.name));section.append(list);body.append(section);}
+  if(proposal&&canEdit){const review=e('section',null,{className:'c4-confirm'});review.setAttribute('aria-live','polite');review.append(e('h3','Revisar edição'),e('p',describeCommand(proposal.command,state)),e('p','A mudança será salva apenas na organização da sua conta.'),button('Confirmar edição',confirm),button('Cancelar',()=>{proposal=null;render();}));body.append(review);reviewNode=review;}
+ }
+ render();
+}
+
 async function api(path,{method='GET',body}={}){const r=await fetch(path,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||'Falha de carregamento');return j;}

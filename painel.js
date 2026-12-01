@@ -1,4 +1,5 @@
 import './inicio.js';
+import {mountPhoneEditor} from './account-phone.mjs?v=phone1';
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -176,7 +177,8 @@ async function accountDetails(){
   if(!response.ok)throw Error('conta');
   const account=await response.json(),c=account.conta;
   if(!c)throw Error('conta');
-  $('#accountDetails').innerHTML=`<dl class="account-data"><dt>Nome</dt><dd>${esc(c.nome)}</dd><dt>Assistente</dt><dd>${'Bárbara'}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd><dt>Telefone</dt><dd>${esc(c.telefone)}</dd><dt>Conexão da casa</dt><dd>${esc(account.casa?.hub||'Não conectada')}</dd></dl>`;
+  $('#accountDetails').innerHTML=`<dl class="account-data"><dt>Nome</dt><dd>${esc(c.nome)}</dd><dt>Assistente</dt><dd>${'Bárbara'}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd><dt>Telefone</dt><dd id="accountPhoneValue">${esc(c.telefone||'Não informado')}</dd><dt>Conexão da casa</dt><dd>${esc(account.casa?.hub||'Não conectada')}</dd></dl>`;
+  mountPhoneEditor($('#accountDetails'),c,{onSaved:updated=>{ $('#accountPhoneValue').textContent=updated.conta.telefone; }});
  } catch {$('#accountDetails').textContent='Não foi possível consultar a conta.';}
  if(profile.test_mode){$('#planCatalog').textContent='Os limites deste acesso são para validar a experiência da Bárbara. Não há contratação ou alteração de plano nesta prévia.';return;}
  try{
@@ -202,7 +204,7 @@ window.palanteerProfile.then(async p=>{
  panels();
  if(p.plano!=='Full')return;
  try{
-  const module=await import('./casa4d-dashboard.mjs?v=retomar-casa4d');
+  const module=await import('./casa4d-dashboard.mjs?v=projected1');
   module.mountCasa4D({root:$('#casa4dMount'),profile:p});
  }catch{$('#casa4dMount').textContent='Não foi possível carregar a planta. Atualize para tentar novamente.';}
 }).catch(()=>{
