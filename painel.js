@@ -1,4 +1,4 @@
-import './inicio.js?v=final20261201';
+import './inicio.js?v=entrada20261202';
 import {mountPhoneEditor} from './account-phone.mjs?v=final20261201';
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];

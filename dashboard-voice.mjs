@@ -1,4 +1,4 @@
-import './inicio.js?v=final20261201';
+import './inicio.js?v=entrada20261202';
 import {LiveSession} from './voice-runtime/live.mjs?v=recipes20261202';
 import {confirmCommand, actionLabel} from './voice-runtime/control.mjs';
 
