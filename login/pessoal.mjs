@@ -11,12 +11,9 @@ function message(text, error = false) {
   status.textContent = text;
   status.classList.toggle('error', error);
 }
-if (!/^[A-Za-z0-9_-]{32,128}$/.test(invitation)) {
-  invitation = '';
-  form.hidden = true;
-  message('Abra seu convite pessoal para criar o acesso. Se já criou sua senha, use Entrar.', true);
-}
+if (!/^[A-Za-z0-9_-]{32,128}$/.test(invitation)) invitation = ''; // 02/12: primeiro acesso sem convite (telefone + senha VINCI)
 const errors = {
+  credenciais_invalidas: 'Telefone ou senha não conferem. Use a mesma senha da sua conta VINCI.',
   convite_invalido: 'Este convite não é válido. Abra o convite pessoal que você recebeu.',
   convite_expirado_ou_utilizado: 'Este convite expirou ou já foi usado. Se já criou sua senha, use Entrar.',
   identidade_ja_configurada: 'O acesso já foi iniciado. Use a mesma senha que definiu antes ou entre pelo login.',
@@ -29,7 +26,7 @@ const errors = {
 };
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (busy || !invitation) return;
+  if (busy) return;
   if (!form.reportValidity()) return;
   if (fields.senha.value !== fields.confirmacao.value) {
     message('As duas senhas precisam ser iguais.', true);
@@ -44,8 +41,8 @@ form.addEventListener('submit', async event => {
     const response = await fetch('/barbara/api/conta/pessoal', {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ convite: invitation, telefone: fields.telefone.value,
-                             senha: fields.senha.value })
+      body: JSON.stringify(Object.assign(invitation ? { convite: invitation } : {}, { telefone: fields.telefone.value,
+                             senha: fields.senha.value }))
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
