@@ -218,6 +218,7 @@ async function accountDetails(){
 }
 window.palanteerProfile.then(async p=>{
  profile=p;
+ googleUI();
  planGates();
  accountDetails();
  usageDetails();
