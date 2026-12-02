@@ -13,6 +13,7 @@
 
 <title>Dashboard | Barbara iA</title>
 <link rel="stylesheet" href="app-fontes.css">
+<link rel="stylesheet" href="receitas.css?v=recipes20261202">
 <link rel="stylesheet" href="inicio.css">
 <link rel="stylesheet" href="celular.css">
 <link rel="stylesheet" href="painel.css?v=olho-mobile">
@@ -84,6 +85,7 @@ html{background:#0A1334}body,.layout,main{background:transparent!important}
       </a><div hidden><span id="houseName"></span><span id="houseState"></span><span id="newsHighlight"></span><span id="quoteHighlight"></span><span id="casa4dEntitlement"></span></div><div hidden><b id="usageIncluded"></b><b id="usageReceipts"></b><b id="usageTokens"></b><h1 id="ola"></h1><p id="olaSub"></p></div>
     </div>
 
+    <section class="view" data-view="receitas" aria-label="Receitas e boas práticas do lar" hidden></section>
     <div class="view" data-view="casa" hidden></div>
     <div class="view" data-view="casa4d" hidden><section class="head"><h1>Casa 4D</h1></section><div id="casa4dMount">Carregando sua planta…</div></div>
 
@@ -110,12 +112,12 @@ html{background:#0A1334}body,.layout,main{background:transparent!important}
     </div>
   </main>
 </div>
-<nav class="mobile-nav" aria-label="Navegação principal"><a href="#barbara" data-v="barbara" aria-label="Barbara iA"><b aria-hidden="true">◉</b><span>Barbara iA</span></a><a href="#geral" data-v="geral"><b aria-hidden="true">▦</b><span>Dashboard</span></a><a href="#casa4d" data-v="casa4d" data-casa4d-link><b aria-hidden="true">⌂</b><span>Ambientes</span></a></nav><dialog id="houseConfirm"><h2>Confirmar comando</h2><p id="houseConfirmText"></p><p id="houseCommandResult" role="status"></p><div class="confirm-actions"><button class="btn" id="houseCancel">Cancelar</button><button class="btn pri" id="houseExecute">Confirmar</button></div></dialog><div class="veil" id="veil"></div>
+<nav class="mobile-nav" aria-label="Navegação principal"><a href="#barbara" data-v="barbara" aria-label="Barbara iA"><b aria-hidden="true">◉</b><span>Barbara iA</span></a><a href="#geral" data-v="geral"><b aria-hidden="true">▦</b><span>Dashboard</span></a><a href="#receitas" data-v="receitas"><b aria-hidden="true">♨</b><span>Receitas</span></a><a href="#casa4d" data-v="casa4d" data-casa4d-link><b aria-hidden="true">⌂</b><span>Ambientes</span></a></nav><dialog id="houseConfirm"><h2>Confirmar comando</h2><p id="houseConfirmText"></p><p id="houseCommandResult" role="status"></p><div class="confirm-actions"><button class="btn" id="houseCancel">Cancelar</button><button class="btn pri" id="houseExecute">Confirmar</button></div></dialog><div class="veil" id="veil"></div>
 
 
 
 
 
 <script src="instalar.js?v=final20261201"></script>
-<script type="module" src="boot.mjs?v=mobile20261202"></script></body>
+<script type="module" src="boot.mjs?v=recipes20261202"></script></body>
 </html>

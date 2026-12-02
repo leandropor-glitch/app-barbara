@@ -12,7 +12,7 @@ for(const v of document.querySelectorAll('[data-view]'))v.hidden=v.dataset.view!
 const workspace=document.createElement('section');workspace.id='localWorkspace';$('#minhaCasa').replaceWith(workspace);
 const status=$('#dashboardVoiceStatus');status.textContent='Seu espaço para organizar a casa.';
 const mic=$('#dashboardMic');mic.disabled=false;mic.setAttribute('aria-label','Conectar conversa por voz');mic.onclick=()=>{dialog.innerHTML='<h2>Converse com a Barbara iA</h2><p>Entre na sua conta para conectar a conversa por voz.</p><div class="local-toolbar"><button data-close>Voltar</button><a class="btn pri" href="/app-barbara/login/">Entrar</a></div>';dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.showModal();};
-const nav=$('.mobile-nav');nav.setAttribute('aria-label','Barbara iA — navegação');nav.innerHTML=[['home','◉','Barbara iA'],['dashboard','▦','Dashboard'],['rooms','⌂','Ambientes']].map(([id,icon,name])=>`<button type="button" data-local-tab="${id}"><b>${icon}</b><span>${name}</span></button>`).join('');
+const nav=$('.mobile-nav');nav.setAttribute('aria-label','Barbara iA — navegação');nav.innerHTML=[['home','◉','Barbara iA'],['dashboard','▦','Dashboard'],['receitas','♨','Receitas'],['rooms','⌂','Ambientes']].map(([id,icon,name])=>`<button type="button" data-local-tab="${id}"><b>${icon}</b><span>${name}</span></button>`).join('');
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-local-tab]');if(b)show(b.dataset.localTab)});
 const dialog=document.createElement('dialog');dialog.className='local-dialog';document.body.append(dialog);
 function notice(text){status.textContent=text;}
@@ -21,13 +21,15 @@ document.querySelector('a[aria-label="Barbara iA, início"]')?.addEventListener(
 function show(value){tab=value;render();document.querySelector('main').scrollTop=0;}
 const kinds={rooms:['Ambientes','Novo ambiente','Nome do ambiente','Pavimento e observações'],scenes:['Cenas','Nova cena','Nome da cena','Ações que a cena deverá executar'],routines:['Rotinas','Nova rotina','Nome da rotina','Horário, dias e ação desejada'],notes:['Memória','Nova preferência','Nome da preferência','O que a Barbara iA deverá lembrar']};
 function render(){
- const active=tab==='home'?'home':tab==='rooms'?'rooms':'dashboard';
- document.documentElement.dataset.screen=tab==='home'?'barbara':'geral';
- document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==(tab==='home'?'barbara':'geral'));
+ const active=tab==='home'?'home':tab==='rooms'?'rooms':tab==='receitas'?'receitas':'dashboard';
+ const screen=tab==='home'?'barbara':tab==='receitas'?'receitas':'geral';
+ document.documentElement.dataset.screen=screen;
+ document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==screen);
  document.querySelector('.dashboard-shortcuts').hidden=true;
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.localTab===active?'page':'false'));
- workspace.hidden=tab==='home';
- if(tab==='home')return;
+ workspace.hidden=tab==='home'||tab==='receitas';
+ window.dispatchEvent(new Event('barbara:local-tab'));
+ if(tab==='home'||tab==='receitas')return;
  const summary=`<p class="local-status"><span class="local-dot"></span>Projeto local · sem dispositivos conectados</p>`;
  let body='';
  if(tab==='dashboard')body=`<h1>${esc(state.name)}</h1><p class="local-intro">Organize do seu jeito. Seus ajustes ficam guardados neste navegador.</p><div class="local-grid">${[['rooms','▦','Ambientes'],['scenes','◇','Cenas'],['routines','◷','Rotinas'],['notes','✧','Memória']].map(([id,icon,name])=>`<button class="local-card" data-go="${id}"><span>${icon}</span><strong>${name}</strong><small>${state[id].length} ${id==='rooms'?(state[id].length===1?'ambiente':'ambientes'):(state[id].length===1?'item':'itens')} ${state[id].length===1?'salvo':'salvos'}</small></button>`).join('')}</div><section class="local-card"><h2>Barbara iA, do seu jeito</h2><p>Ambientes, cenas e preferências reunidos em um só lugar.</p><p>Você já pode editar o projeto. Conversa inteligente, sincronização e comandos reais precisam da conexão com a central.</p><a class="btn pri" href="/app-barbara/">Entrar na conversa conectada</a></section><div class="local-toolbar"><button data-action="sample">Carregar casa de exemplo</button><button data-action="export">Exportar meu projeto</button><button data-go="more">Configurações</button></div>`;

@@ -1,4 +1,8 @@
 const local=new URL(location.href).searchParams.get('visual')==='1';
-if(local) await import('./local-workspace.mjs?v=mobile20261202');
-else {await import('./inicio.js?v=final20261201');await Promise.all([import('./painel.js?v=personal20261201'),import('./dashboard-voice.mjs?v=final20261201'),import('./barbara-chat.mjs?v=final20261201')]);}
+if(local) await import('./local-workspace.mjs?v=recipes20261202');
+else {await import('./inicio.js?v=final20261201');await Promise.all([import('./painel.js?v=recipes20261202'),import('./dashboard-voice.mjs?v=recipes20261202'),import('./barbara-chat.mjs?v=final20261201')]);}
 await import('/app-barbara/assets/barbara-visuals.mjs?v=final20261201');
+
+const {mountRecipes}=await import('./receitas.mjs?v=recipes20261202');
+const recipeVoice=local?{}:await import('./dashboard-voice.mjs?v=recipes20261202');
+mountRecipes({local,requestExplanation:recipeVoice.requestRecipeExplanation,stopExplanation:recipeVoice.stopRecipeExplanation});

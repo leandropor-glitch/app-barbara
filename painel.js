@@ -4,7 +4,7 @@ import {mountPhoneEditor} from './account-phone.mjs?v=final20261201';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return ''}};
-const VIEWS=['barbara','geral','casa','casa4d','noticias','cotacoes','config','upgrade'];
+const VIEWS=['barbara','geral','casa','casa4d','noticias','cotacoes','config','upgrade','receitas'];
 const PLANS=['Starter','Pro','Full'];
 let profile=null,NEWS=[],newsFilter='tudo';
 let houseView=null,houseViewReady=Promise.resolve(),houseRefreshTask=null,houseRefreshPending=false,projectedRefreshPending=false;
