@@ -236,8 +236,6 @@ window.palanteerProfile.then(async p=>{
  for(const id of ['houseState','houseRooms','casa4dMount','newsAll','cotAll']) $('#'+id).textContent=message;
 });
 const timer=setInterval(panels,60000);addEventListener('visibilitychange',()=>{if(!document.hidden)panels()});addEventListener('pagehide',()=>clearInterval(timer),{once:true});
-})();
-
 // 02/12/2026 (Claude, ordem do Leandro): só Vincular/Desvincular Google. Vinculado: Atualizar e Desvincular. Desvinculado: só Vincular e casa vazia.
 let googleState=null,googleBusy=false;
 async function googleCall(op){const r=await fetch('/barbara/api/google/'+op,{method:op==='estado'?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:op==='estado'?undefined:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw Error(j.erro==='google_nao_vinculado'?'Vincule sua conta Google.':'O Google não respondeu agora. Tente de novo.');return j;}
@@ -245,3 +243,4 @@ function googleDraw(){const s=googleState||{},on=!!s.disponivel;const L=$('#goog
 async function googleUI(){if(!profile||profile.capabilities?.googleHome!==true){googleState={disponivel:false};googleDraw();return;}if(googleState){googleDraw();return;}try{googleState=await googleCall('estado');}catch{googleState={disponivel:false};}googleDraw();}
 async function googleAct(op){if(googleBusy)return;if(op==='desvincular'&&!confirm('Desvincular sua conta Google? A casa e as cenas somem desta conta.'))return;googleBusy=true;googleDraw();$('#houseControlStatus').textContent=op==='vincular'?'Vinculando sua conta Google…':op==='atualizar'?'Atualizando…':'Desvinculando…';try{const j=await googleCall(op);googleState={disponivel:true,vinculado:op!=='desvincular'&&!!j.vinculado};$('#houseControlStatus').textContent='';}catch(e){$('#houseControlStatus').textContent=e.message;}finally{googleBusy=false;googleDraw();try{await loadHouse();}catch{}}}
 document.addEventListener('click',e=>{const b=e.target.closest('#googleLink,#googleRefresh,#googleUnlink');if(!b)return;googleAct(b.id==='googleLink'?'vincular':b.id==='googleRefresh'?'atualizar':'desvincular');});
+})();

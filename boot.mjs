@@ -1,6 +1,6 @@
 const local=new URL(location.href).searchParams.get('visual')==='1';
 if(local) await import('./local-workspace.mjs?v=recipes20261202');
-else {await import('./inicio.js?v=final20261201');await Promise.all([import('./painel.js?v=google20261202b'),import('./dashboard-voice.mjs?v=recipes20261202'),import('./barbara-chat.mjs?v=final20261201')]);}
+else {await import('./inicio.js?v=final20261201');await Promise.all([import('./painel.js?v=google20261202c'),import('./dashboard-voice.mjs?v=recipes20261202'),import('./barbara-chat.mjs?v=final20261201')]);}
 await import('/app-barbara/assets/barbara-visuals.mjs?v=final20261201');
 
 const {mountRecipes}=await import('./receitas.mjs?v=recipes20261202');
