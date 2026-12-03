@@ -151,6 +151,7 @@ async function usageDetails(){
   const response=await fetch('/barbara/api/ia/consumo',{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('consumo');
   const data=await response.json(), known=data.known||{};
+  if(data.unlimited){const u=data.test_usage||{};$('#usageProgress').value=0;$('#usagePercent').textContent='Ilimitado';$('#usageCaption').textContent=`${Number(u.text)||0} mensagens · ${Number(u.voice)||0} conversas por voz hoje`;$('#usageDetails').textContent='Conta administrativa VINCI: créditos internos ilimitados.';$('#creditStatus').textContent='Conta administrativa VINCI. Sem limite diário e sem cobrança.';for(const id of ['usageIncluded','usageReceipts','usageTokens'])$('#'+id).textContent='—';return;}
   if(data.test_mode){
    const used=data.test_usage||{},limits=data.test_limits||{},text=Number(used.text)||0,voice=Number(used.voice)||0,textLimit=Number(limits.text)||0,voiceLimit=Number(limits.voice)||0;
    $('#usageProgress').value=Math.min(100,Math.max(textLimit?text/textLimit*100:0,voiceLimit?voice/voiceLimit*100:0));
