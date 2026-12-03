@@ -1,5 +1,6 @@
 import './inicio.js?v=entrada20261202';
 import {mountPhoneEditor} from './account-phone.mjs?v=final20261201';
+import {mountAccountDeletion} from './account-deletion.mjs?v=account-delete-20261203';
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -201,6 +202,7 @@ async function accountDetails(){
   if(account.personal_access===true){
    const change=document.createElement('a');change.className='btn';change.href='/app-barbara/login/senha.html';change.textContent='Alterar senha';$('#accountDetails').append(change);
   } else mountPhoneEditor($('#accountDetails'),c,{onSaved:updated=>{ $('#accountPhoneValue').textContent=updated.conta.telefone; }});
+  mountAccountDeletion({root:$('#accountDetails')});
  } catch {$('#accountDetails').textContent='Não foi possível consultar a conta.';}
  if(profile.test_mode){$('#planCatalog').textContent='Os limites deste acesso são para validar a experiência da Barbara iA. Não há contratação ou alteração de plano nesta prévia.';return;}
  try{
