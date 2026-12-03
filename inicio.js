@@ -5,7 +5,7 @@ const olho=mountBarbara($('#olho'));
 window.barbaraDashboardOrbital=olho;
 // The renderer owns pagehide/pageshow so bfcache restores animation.
 window.palanteerProfile=fetch('/barbara/api/ia/perfil',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Object.assign(Error('perfil_indisponivel'),{status:r.status});const p=await r.json();if(!p.authenticated)throw Object.assign(Error('nao_autenticado'),{status:401});$('#plano').textContent=p.plano||'Plano não confirmado';if(p.nome_cliente){$('#ola').textContent='Olá, '+p.nome_cliente.split(' ')[0]+'!';$('#avatar').textContent=p.nome_cliente[0].toUpperCase()}document.querySelectorAll('.nomeIA').forEach(el=>el.textContent='Barbara iA');return p});
-window.palanteerProfile.catch(e=>{if(e&&e.status===401&&!/\/login\//.test(location.pathname))location.replace('/app-barbara/login/pessoal.html');}); // 02/12 Claude: sem conta vai direto para a entrada com telefone
+window.palanteerProfile.catch(e=>{if(e&&e.status===401&&!/\/login\//.test(location.pathname))location.replace('/app-barbara/login/');}); // 03/12 Claude: sem conta abre a tela Entrar (padrão Felyx/Leda/Leo), com link de Primeiro acesso
 window.palanteerProfile.catch(error=>{const login=error.status===401;$('#plano').textContent=login?'Entrar':error.status===403?'Acesso indisponível':'Conexão indisponível';$('#olaSub').textContent=login?'Entre na sua conta para carregar seus dados.':error.status===403?'Não foi possível acessar esta conta.':'Não foi possível conectar agora. Sua sessão foi mantida; tente novamente.'});
 /* Identidade Barbara iA fixa; apenas o nome do cliente vem da conta. */
 const ler=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
