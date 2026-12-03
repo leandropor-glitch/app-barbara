@@ -188,3 +188,46 @@ main>.view{width:100%;min-width:0;max-width:100%}.house-head,.usage-strip,.overv
  .dashboard-icon{font-size:17px}
  .dashboard-credit{padding:15px}
 }
+
+/* 03/12/2026 (Leandro): sem Google vinculado, Minha casa mostra só Vincular Google. */
+#minhaCasa.sem-google .overview-section,#minhaCasa.sem-google [data-casa4d-link],#minhaCasa.sem-google #housePower{display:none!important}
+
+/* 03/12/2026 (Leandro): painéis do Dashboard e Cotações no padrão Leda/Felyx, paleta Barbara
+   (azul-marinho, laranja #DA6F3B, ciano #52C8ED). */
+html[data-barbara-shell] .dashboard-shortcuts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;margin-bottom:14px!important}
+html[data-barbara-shell] .dashboard-shortcuts a{padding:10px 4px!important;min-height:40px!important;text-align:center;font-size:13px;border-radius:12px!important}
+.vx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 16px}
+@media (min-width:700px){.vx-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.vx-panel{position:relative;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(218,111,59,.28);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.03);display:flex;flex-direction:column;min-width:0}
+.vx-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px 6px}
+.vx-k{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:#AEC0D8;display:flex;align-items:center;gap:8px}
+.vx-k i{width:6px;height:6px;border-radius:50%;background:#DA6F3B;box-shadow:0 0 8px rgba(218,111,59,.8)}
+.vx-pr{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#91A7C5;text-decoration:none}
+.vx-empty{margin:4px 14px 14px;color:#91A7C5;font-size:13px}
+.mk-rows{display:flex;flex-direction:column;padding:0 8px 6px}
+.mk-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid rgba(255,255,255,.06);min-height:46px;color:inherit;text-decoration:none}
+.mk-row:first-child{border-top:0}
+.mk-av{width:32px;height:32px;border-radius:50%;border:1px solid rgba(218,111,59,.65);color:#DA6F3B;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:radial-gradient(circle at 35% 30%,rgba(218,111,59,.25),rgba(218,111,59,.05));box-shadow:0 0 12px rgba(218,111,59,.2)}
+.mk-nm{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.mk-nm b{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-nm small{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#91A7C5}
+.mk-vals{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.mk-val{font-size:1.08rem;font-weight:400;color:#F5F8FF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-val b{font-weight:400;font-size:.72rem;color:#91A7C5;margin-right:3px}
+.mk-chg{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:.64rem;letter-spacing:.06em;color:#91A7C5;white-space:nowrap}
+.mk-chg.up{color:#52C8ED}.mk-chg.dn{color:#ff7a7a}
+#cotAll.cot-grid{display:block!important}
+#cotAll .vx-panel .mk-row{min-height:58px}#cotAll .mk-val{font-size:1.3rem}
+.dn-list{display:flex;flex-direction:column;gap:8px;padding:0 10px 12px}
+.dn-item{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;color:inherit;text-decoration:none}
+.dn-item .news-image,.dn-item .ni{width:84px;height:56px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#101D43;font-size:9px;color:#91A7C5;text-align:center}
+.dn-item .news-image img{width:100%;height:100%;object-fit:cover}
+.dn-item .nb{display:flex;flex-direction:column;min-width:0}
+.dn-item .nt{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:#DA6F3B}
+.dn-item b{font-size:.88rem;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Minha casa: ações compactas como no Felyx (Atualizar · Editar · Desvincular Google). */
+#minhaCasa .casa-acoes{display:flex!important;flex-wrap:wrap;gap:6px!important;align-items:center}
+#minhaCasa .casa-acoes .btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;letter-spacing:.02em!important;text-transform:none!important;border-radius:999px!important}
+#minhaCasa #googleUnlink{color:#ff8f8f!important;border-color:rgba(255,143,143,.4)!important}
+#minhaCasa #googleLink{color:#0A1334!important;background:#DA6F3B!important;border-color:#DA6F3B!important;font-weight:700!important}
+#houseControlStatus{overflow-wrap:anywhere}

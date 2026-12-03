@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="receitas.css?v=recipes20261202">
 <link rel="stylesheet" href="inicio.css">
 <link rel="stylesheet" href="celular.css">
-<link rel="stylesheet" href="painel.css?v=olho-mobile">
+<link rel="stylesheet" href="painel.css?v=padrao20261203">
 <style id="painel-20261122">
 /* 22/11 Leandro: microfone fora do olho; Minha casa no dashboard; consumo discreto embaixo */
 .dashboard-deck{display:flex;flex-direction:column;align-items:center}
@@ -72,6 +72,8 @@ html{background:#0A1334}body,.layout,main{background:transparent!important}
       
       </div>
 <div class="view" data-view="geral" hidden><section class="dashboard-shortcuts" aria-label="Atalhos do dashboard"><a href="#noticias">Notícias</a><a href="#cotacoes">Cotações</a><a href="#config">Conta</a><a href="#upgrade">Consumo</a></section>
+      <div class="vx-grid"><section class="vx-panel" aria-label="Cotações"><div class="vx-ph"><span class="vx-k"><i></i>mercado</span><a class="vx-pr" href="#cotacoes" id="dashMarketAt">ver tudo</a></div><div class="mk-rows" id="dashMarket"><p class="vx-empty">Carregando cotações…</p></div></section>
+      <section class="vx-panel" aria-label="Notícias"><div class="vx-ph"><span class="vx-k"><i></i>notícias</span><a class="vx-pr" href="#noticias">ver tudo</a></div><div class="dn-list" id="dashNews"><p class="vx-empty">Carregando manchetes…</p></div></section></div>
       <form id="barbaraChat" class="barbara-chat"><label for="barbaraQuestion">Escreva para a Barbara iA</label><div class="chat-line"><input id="barbaraQuestion" maxlength="4000" required autocomplete="off" placeholder="Como posso ajudar?"><button type="submit">Enviar</button></div><p id="barbaraAnswer" role="status" aria-live="polite"></p><a class="conversation-link" href="/app-barbara/conversa.html">Abrir conversa</a> <a class="duo-usage-link" href="#upgrade">Consumo dos testes</a></form>
 <section class="minha-casa" id="minhaCasa" aria-label="Minha casa">
       <section class="house-head"><div><h2 class="minha-casa-titulo">Minha casa</h2><p class="sub" id="houseControlStatus"></p><p class="casa-acoes"><button class="btn" id="casaEditar" type="button" aria-pressed="false">Editar</button> <a class="btn" href="#casa4d" data-casa4d-link>Pavimentos e ambientes</a> <button class="btn" id="googleLink" type="button" hidden>Vincular Google</button><button class="btn" id="googleRefresh" type="button" hidden>Atualizar</button><button class="btn" id="googleUnlink" type="button" hidden>Desvincular Google</button></p></div><button class="power" id="housePower" aria-label="Preparar desligamento geral" disabled>⏻</button></section>
@@ -119,5 +121,5 @@ html{background:#0A1334}body,.layout,main{background:transparent!important}
 
 
 <script src="instalar.js?v=final20261201"></script>
-<script type="module" src="boot.mjs?v=vinculo20261203"></script></body>
+<script type="module" src="boot.mjs?v=padrao20261203"></script></body>
 </html>

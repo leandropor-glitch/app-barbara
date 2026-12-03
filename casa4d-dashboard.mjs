@@ -76,6 +76,7 @@ function mountProjectedStructure({root,status,toolbar,e,profile,request,structur
  const permitted=s=>s?.projected===true || profile?.capabilities?.projectedStructure===true;
  function valid(s){return s&&Array.isArray(s.floors)&&Array.isArray(s.rooms)&&s.floors.every(f=>typeof f.id==='string'&&typeof f.name==='string')&&s.rooms.every(r=>typeof r.id==='string'&&typeof r.name==='string'&&typeof r.floorId==='string');}
  function editable(){return permitted(state)&&valid(state)&&fresh&&profile?.capabilities?.layoutEditing===true&&Number.isInteger(state.revision)&&state.revision>=0;}
+ const onGoogle=()=>{if(isDisposed())globalThis.removeEventListener('barbara:google',onGoogle);else if(!editing)render();};globalThis.addEventListener('barbara:google',onGoogle);
  function button(label,fn){const b=e('button',label,{type:'button',disabled:busy});b.addEventListener('click',()=>{if(!busy&&!isDisposed())fn();});return b;}
  function prepare(command){if(!editable()||busy||isDisposed())return;proposal={command,revision:state.revision};error='';render();const review=reviewNode;if(review){review.tabIndex=-1;review.focus?.({preventScroll:true});review.scrollIntoView?.({block:'nearest'});}}
  function nameForm(parent,label,initial,command){const form=e('form'),field=e('label',label),input=e('input',null,{value:initial,maxLength:100,required:true,disabled:busy});field.append(input);form.append(field,e('button','Preparar edição',{type:'submit',disabled:busy}));form.addEventListener('submit',ev=>{ev.preventDefault();const name=input.value.trim();if(name)prepare(command(name));});parent.append(form);}
@@ -100,11 +101,16 @@ function mountProjectedStructure({root,status,toolbar,e,profile,request,structur
  }
  function render(){
   if(isDisposed())return;reviewNode=null;body.replaceChildren();toolbar.replaceChildren();feedback.textContent=error;feedback.setAttribute('role',error?'alert':'status');
-  toolbar.append(button(busy?'Atualizando…':'Atualizar ambientes',refresh));
-  if(!permitted(state)){status.textContent='Nenhuma planta ou casa conectada nesta conta de teste.';return;}
-  status.textContent='Pavimentos e ambientes projetados da sua conta. Planta 3D e dispositivos não estão conectados.';
+  // 03/12/2026 (Leandro): mesmo bloco Google do Felyx. Vinculado: conta, Atualizar, Editar e Desvincular Google.
+  // Desvinculado: só Vincular Google, nada mais.
+  const g=globalThis.barbaraGoogle?.()||{},click=id=>globalThis.document?.getElementById(id)?.click();
+  status.textContent=g.vinculado?g.linha:'';
+  if(!g.vinculado){if(g.disponivel)toolbar.append(button(g.busy?'Vinculando…':'Vincular Google',()=>click('googleLink')));return;}
+  toolbar.append(button(busy||g.busy?'Atualizando…':'Atualizar',()=>{click('googleRefresh');refresh();}));
+  if(!permitted(state)){toolbar.append(button('Desvincular Google',()=>click('googleUnlink')));return;}
   if(!valid(state)){feedback.textContent='Não foi possível ler a estrutura dos ambientes. Atualize para tentar novamente.';feedback.setAttribute('role','alert');return;}
-  const canEdit=editable();if(canEdit){const toggle=button(editing?'Concluir edição':'Editar ambientes',()=>{editing=!editing;proposal=null;if(!editing&&refreshPending)refresh();else render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
+  const canEdit=editable();if(canEdit){const toggle=button(editing?'Concluir edição':'Editar',()=>{editing=!editing;proposal=null;if(!editing&&refreshPending)refresh();else render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
+  toolbar.append(button('Desvincular Google',()=>click('googleUnlink')));
   body.append(e('h2','Pavimentos e ambientes'),e('p','Esta organização representa seu projeto e não aciona aparelhos.'));
   if(!state.floors.length&&!state.rooms.length)body.append(e('p','Nenhum pavimento ou ambiente projetado ainda.'));
   if(editing&&canEdit){
