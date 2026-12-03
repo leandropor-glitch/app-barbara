@@ -29,6 +29,7 @@
   if(url.origin!==location.origin||!url.pathname.startsWith('/barbara/api/'))return send(input,init);
   const request=new Request(input instanceof Request?input:url.href,init),headers=new Headers(request.headers),a=session();
   headers.delete('Authorization');if(a)headers.set('Authorization','Bearer '+a.accessToken);
+  if(url.pathname==='/barbara/api/casa/google/iniciar')headers.set('X-Barbara-OAuth-JSON','1');
   const issuing=request.method==='POST'&&issuers.has(url.pathname);if(issuing)headers.set('X-Barbara-Session-Mode','bearer');
   const options={method:request.method,headers,credentials:'omit',cache:'no-store',redirect:'error',signal:request.signal};
   if(!['GET','HEAD'].includes(request.method))options.body=await request.arrayBuffer();
