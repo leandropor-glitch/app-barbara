@@ -231,3 +231,11 @@ html[data-barbara-shell] .dashboard-shortcuts a{padding:10px 4px!important;min-h
 #minhaCasa #googleUnlink{color:#ff8f8f!important;border-color:rgba(255,143,143,.4)!important}
 #minhaCasa #googleLink{color:#0A1334!important;background:#DA6F3B!important;border-color:#DA6F3B!important;font-weight:700!important}
 #houseControlStatus{overflow-wrap:anywhere}
+
+/* 04/12/2026 (Leandro): Dashboard igual ao Felyx em todas as telas, inclusive Duo: mini avatar no topo, depois Favoritos, Cotações, Notícias e o resto. Sem a fileira de atalhos. */
+html body .view[data-view="geral"] .dashboard-shortcuts{display:none!important}
+html body .view[data-view="geral"] .dash-mini-avatar{display:block;width:96px;height:96px;margin:4px auto 14px;border-radius:50%;overflow:hidden;box-shadow:0 0 24px rgba(112,234,255,.25)}
+html body .view[data-view="geral"] .dash-mini-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+html body .view[data-view="geral"] .vx-grid{display:flex!important;flex-direction:column!important;gap:12px!important}
+/* 04/12/2026 (Leandro): pavimentos não acionam nada; sem botão nem bloco. */
+html body #minhaCasa .casa-acoes [data-casa4d-link],html body #minhaCasa #casaEditar,html body #minhaCasa .overview-section:has(#houseRooms){display:none!important}
