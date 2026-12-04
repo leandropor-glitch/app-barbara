@@ -60,5 +60,13 @@ for a,b in [('o engenheiro do Felyx','o engenheiro da Barbara'),('o Felyx nunca 
 rep("let ligado = true; try{ ligado = localStorage.getItem('felyx_avatar') !== '0'; }catch(e){}","let ligado = false;   // Barbara: sem LiveAvatar (o rosto dela é o planeta)")
 # 7) onboarding com o nome dela (mesmas etapas do Felyx: casa Google, Amazon, cenas)
 rep("VinciOnboarding.iniciar({ ia:'felyx',","VinciOnboarding.iniciar({ ia:'barbara', local:true,")
+# 8) n8n: mesma arquitetura do Felyx, com os fluxos da Barbara (sessão conferida no servidor da Barbara).
+#    Sem isso a sessão da Barbara seria conferida no servidor do Felyx, que não a conhece, e o app deslogaria.
+rep("const N8N = 'https://ia.uservinci.com/api/felyx-pre-vps';","const N8N = 'https://vinciautomacao.app.n8n.cloud/webhook/barbara';")
+rep("const APOIO_URL = N8N + '/felix/gemini-apoio';","const APOIO_URL = N8N + '/apoio';")
+rep("body=>fetch(N8N+'/felix/app',","body=>fetch(N8N+'/app',")
+rep("const confirmarExpiracao = felyxSessionGuard(","const confirmarExpiracao = ((g)=>(a,b)=>g(a,b,N8N+'/app'))(felyxSessionGuard)(")
+if [m for m in re.findall(r"N8N\s*\+\s*'(/felix/[a-z-]+)",s) if m!='/felix/pro-sessao']:
+    raise SystemExit('sobrou chamada /felix/ sem dono na Barbara')
 open(dst,'w',encoding='utf-8').write(s)
 print('ok',len(s))

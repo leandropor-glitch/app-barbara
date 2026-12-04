@@ -962,10 +962,10 @@ function clearCards(){ [...deckEl.children].forEach(c=>{ c.dataset.in='0'; setTi
 const WMO = {0:'céu limpo',1:'quase limpo',2:'parcialmente nublado',3:'nublado',45:'nevoeiro',48:'nevoeiro',51:'garoa',53:'garoa',55:'garoa',61:'chuva fraca',63:'chuva',65:'chuva forte',80:'pancadas',81:'pancadas',82:'pancadas fortes',95:'trovoadas'};
 
 /* ===================== n8n (ponte) ===================== */
-const N8N = 'https://ia.uservinci.com/api/felyx-pre-vps';   // 25/11: Felyx Full no n8n do Mac (senhas e ponte da casa ficam lá)
+const N8N = 'https://vinciautomacao.app.n8n.cloud/webhook/barbara';   // 25/11: Felyx Full no n8n do Mac (senhas e ponte da casa ficam lá)
 const TOKEN_URL = 'https://vinciautomacao.app.n8n.cloud/webhook/barbara/token';
 // Felyx GEN: a tela do FULL com o cérebro só no Gemini, sem o Claude. O n8n (felix/gemini-apoio) só entrega dados.
-const APOIO_URL = N8N + '/felix/gemini-apoio';
+const APOIO_URL = N8N + '/apoio';
 const MERCADO_URL = 'https://ia.uservinci.com/api/felix/mercado';   // 25/11 (Leandro): o feed da nuvem respondia 403; agora vem do Mac (mesmo do Leo)   // 25/11: cotações e notícias (só leitura) seguem no feed da nuvem
 const NOTICIAS_URL = 'https://ia.uservinci.com/api/felix/noticias';
 const SESSION_ID = 'hud-' + Math.random().toString(36).slice(2, 8);
@@ -987,7 +987,7 @@ function salvarSessao(t,telefone){
 }
 function comS(url){ return url + (url.indexOf('?') < 0 ? '?' : '&') + 's=' + encodeURIComponent(SESSAO); }
 try{ VinciOnboarding.iniciar({ ia:'barbara', local:true, sessao: ()=>SESSAO, salas: ()=> (typeof listaSalas === 'function' ? listaSalas() : []) }); }catch(e){}   // onboarding Vinci (14/11/2026)
-const confirmarExpiracao = felyxSessionGuard(()=>SESSAO, ()=>{
+const confirmarExpiracao = ((g)=>(a,b)=>g(a,b,N8N+'/app'))(felyxSessionGuard)(()=>SESSAO, ()=>{
   salvarSessao('');
   try{ if(conv) stop(); }catch(e){}
   mostrarLogin('A sessão expirou. Entre de novo.');
@@ -1900,7 +1900,7 @@ addEventListener('pagehide', ()=> FelyxAvatar.fechar());
 
 /* ---------- Felyx GEN: ferramentas do Gemini (sem Claude) ---------- */
 const felyxHouseRequest=VinciGoogleHouse.createHouseRouter(window,()=>window.VinciGoogleHouseBridge,()=>window.VinciGoogleHouseMode?.()===true,
- body=>fetch(N8N+'/felix/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
+ body=>fetch(N8N+'/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
 
 async function apoioGen(acao, dados){
   if(acao==='automacao')return {ok:false,erro:'Programação de automações Google indisponível neste aplicativo.'};
