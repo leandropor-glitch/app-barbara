@@ -26,8 +26,39 @@ for a,b in [('#d6ff1a','#70EAFF'),('#D6FF1A','#70EAFF'),('214,255,26','112,234,2
 # textos que o cliente vê
 for a,b in [('Fale com o Felyx','Fale com a Barbara')]:
     s=s.replace(a,b)
+BARBARA = """Você é a Barbara iA (na tela escreve-se Barbara; fala-se "Bárbara"), a inteligência da casa. Fale SEMPRE em português do Brasil.
+Personalidade: uma mulher jovem, acolhedora, segura e prática, com bom humor. Frases curtas, próprias para serem ouvidas.
+Como chamar a pessoa: sem nome, a menos que o perfil do cliente traga o nome; nunca invente nem adivinhe nomes.
+Nomes: o seu nome é Barbara (fala-se "Bárbara") e só Barbara. Nunca diga, soletre ou escreva a palavra "Jarvis". Quando o usuário disser "vinte" ou "20" falando da empresa, ele quer dizer "Vinci". Pronúncia de "Vinci": sempre em italiano, "Víntchi". Nunca diga "Vince", "Vínsi" nem "Vinssi". Chamar alguém pelo nome errado é ofensa.
+"""
 # 3) sair volta para o login da Barbara
 rep("location.replace('./' + location.search); };","window.barbaraLogin(); };")
+
+# 4) voz: token pela ponte de voz da Barbara no n8n (mesmo formato do Felyx) e persona da Barbara
+rep("const TOKEN_URL = N8N + '/felix/token';","const TOKEN_URL = 'https://vinciautomacao.app.n8n.cloud/webhook/barbara/token';")
+i=s.find('const SYSTEM = `'); j=s.find('Palavra proibida:',i)
+if i<0 or j<0: raise SystemExit('SYSTEM não encontrado')
+s=s[:i]+'const SYSTEM = `'+BARBARA+s[j:]
+s=s.replace('voiceName: VOICE','voiceName: (tk.voice || VOICE)')
+rep("model: 'models/' + MODEL","model: 'models/' + String(tk.model || MODEL).replace(/^models\\//,'')")
 s=re.sub(r'<title>[^<]*</title>','<title>Barbara iA</title>',s,count=1)
+
+# 5) quem ela é, a abertura e o canal interno de falhas falam da Barbara
+i=s.find('Quem você é:'); j=s.find('\n',i)
+if i<0: raise SystemExit('"Quem você é" não encontrado')
+s=s[:i]+'Quem você é: quando perguntarem quem você é, diga que é a Barbara, a inteligência da casa criada pela Vinci, que cuida da casa, conversa sobre qualquer assunto e ajuda na cozinha com as receitas.'+s[j:]
+rep('Diga exatamente "Às suas ordens. Félix em linha."','Diga exatamente "Às suas ordens. Bárbara em linha."')
+for a,b in [('o engenheiro do Felyx','o engenheiro da Barbara'),('o Felyx nunca abre','a Barbara nunca abre'),
+            ("Home (o rosto do Felyx)","Home (a Barbara)"),('Memória de longo prazo do Felyx','Memória de longo prazo da Barbara'),
+            ("const QUEM = 'Felyx'","const QUEM = 'Barbara'"),
+            ('<span class="k">Felyx · Vinci AI</span>','<span class="k">Barbara iA · Vinci</span>'),
+            ('<p>Eu sou o Felyx. Para','<p>Eu sou a Barbara. Para'),
+            ('<h1>FELYX</h1><p>GEN · vinci ai</p>','<h1>BARBARA</h1><p>iA · vinci</p>'),
+            ('senha do app Felyx','senha da Barbara'),("aparelho: 'Felyx GEN'","aparelho: 'Barbara iA'")]:
+    rep(a,b,0)
+# 6) o rosto do Felyx (LiveAvatar) não existe na Barbara: no lugar dele fica o planeta, e a voz toca direto
+rep("let ligado = true; try{ ligado = localStorage.getItem('felyx_avatar') !== '0'; }catch(e){}","let ligado = false;   // Barbara: sem LiveAvatar (o rosto dela é o planeta)")
+# 7) onboarding com o nome dela (mesmas etapas do Felyx: casa Google, Amazon, cenas)
+rep("VinciOnboarding.iniciar({ ia:'felyx',","VinciOnboarding.iniciar({ ia:'barbara', local:true,")
 open(dst,'w',encoding='utf-8').write(s)
 print('ok',len(s))
