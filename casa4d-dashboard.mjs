@@ -109,8 +109,10 @@ function mountProjectedStructure({root,status,toolbar,e,profile,request,structur
   toolbar.append(button(busy||g.busy?'Atualizando…':'Atualizar',()=>{click('googleRefresh');refresh();}));
   if(!permitted(state)){toolbar.append(button('Desvincular Google',()=>click('googleUnlink')));return;}
   if(!valid(state)){feedback.textContent='Não foi possível ler a estrutura dos ambientes. Atualize para tentar novamente.';feedback.setAttribute('role','alert');return;}
-  const canEdit=editable();if(canEdit){const toggle=button(editing?'Concluir edição':'Editar',()=>{editing=!editing;proposal=null;if(!editing&&refreshPending)refresh();else render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
+  const canEdit=false;if(canEdit){const toggle=button(editing?'Concluir edição':'Editar',()=>{editing=!editing;proposal=null;if(!editing&&refreshPending)refresh();else render();});toggle.setAttribute('aria-pressed',String(editing));toolbar.append(toggle);}
   toolbar.append(button('Desvincular Google',()=>click('googleUnlink')));
+  // 04/12/2026 (Leandro): pavimentos e pedidos de edição não acionam nada; função que não funciona não tem botão. Fica só o bloco Google.
+  if(true)return;
   body.append(e('h2','Pavimentos e ambientes'),e('p','Esta organização representa seu projeto e não aciona aparelhos.'));
   if(!state.floors.length&&!state.rooms.length)body.append(e('p','Nenhum pavimento ou ambiente projetado ainda.'));
   if(editing&&canEdit){
