@@ -22,6 +22,8 @@ s=re.sub(r'<head>',lambda m:'<head>'+head_extra,s,count=1)
 s=s.replace('</head>',tail_head,1)
 # 1b) a limpeza da conta final 1803 foi ordem só para Leo e Felyx (04/12/2026 21h12): não entra na Barbara
 s=re.sub(r'<script id="limpeza-1803-[0-9]+">.*?</script>','',s,count=1,flags=re.S)
+# 1c) 05/12 (Claude): as cenas da casa Way210 do Felyx não entram na Barbara; as dela ficam na conta dela (servidor)
+s=re.sub(r'<script src="cenas-casas\.js\?v=[^"]*"></script>','<script src="/app-barbara/felyx-modelo/cenas-vazias.js?v=20261205"></script>',s,count=1)
 # 2) paleta: cores fixas do Felyx viram as da Barbara
 for a,b in [('#d6ff1a','#70EAFF'),('#D6FF1A','#70EAFF'),('214,255,26','112,234,255'),('#06070a','#0A1334'),('#0a0b0e','#0A1334'),('#e1fe06','#70EAFF'),('225,254,6','112,234,255'),('#hud[data-tab="home"]{background:#000}','#hud[data-tab="home"]{background:#0A1334}'),('z-index:1;background:#000}','z-index:1;background:transparent}'),('rgba(6,7,10,','rgba(10,19,52,'),('rgba(8,9,11,.96)','rgba(10,19,52,.96)')]:
     s=s.replace(a,b)
