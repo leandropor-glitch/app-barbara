@@ -23,8 +23,29 @@
  }
  function planeta(){
   var face=document.querySelector('.face');if(!face||document.getElementById('barbaraPlaneta'))return;
+  var h=document.createElement('i');h.id='barbaraHalo';h.setAttribute('aria-hidden','true');face.appendChild(h);
   var c=document.createElement('canvas');c.id='barbaraPlaneta';c.setAttribute('aria-hidden','true');face.appendChild(c);
-  import('/app-barbara/assets/barbara-orbital.mjs').then(function(m){try{window.barbaraPlaneta=m.mountBarbara(c,{});}catch(e){}}).catch(function(){});
+  import('/app-barbara/assets/barbara-orbital.mjs').then(function(m){try{window.barbaraPlaneta=m.mountBarbara(c,{});vozNoPlaneta();}catch(e){}}).catch(function(){});
+ }
+ /* 05/12/2026 (Leandro): o ícone da Barbara anima quando ela fala. O planeta segue o volume da voz dela
+    (mesmo medidor que move o anel do Felyx); ouvindo, pulsa de leve; pensando, respira; parada, fica quieto. */
+ function vozNoPlaneta(){
+  var p=window.barbaraPlaneta;if(!p||!p.setSpeechLevel||p._voz)return;p._voz=1;
+  var nivel=0,t0=performance.now(),face=document.querySelector('.face');
+  function lerEstado(){try{return typeof state!=='undefined'?state:(document.getElementById('hud')||{}).dataset.state;}catch(e){return 'idle';}}
+  function lerVolume(){try{return (typeof conv!=='undefined'&&conv&&conv.getOutputVolume)?Number(conv.getOutputVolume())||0:0;}catch(e){return 0;}}
+  function passo(now){
+   if(p.destroyed)return;
+   var st=lerEstado(),t=(now-t0)/1000,alvo=0;
+   if(st==='speaking')alvo=Math.min(1,.38+lerVolume()*2.6+.08*Math.sin(t*9));
+   else if(st==='listening')alvo=.12+.05*Math.sin(t*3);
+   else if(st==='thinking')alvo=.22+.12*Math.sin(t*6);
+   nivel+=(alvo-nivel)*(alvo>nivel?.35:.12);
+   p.setSpeechLevel(nivel<.01?0:nivel);
+   if(face)face.style.setProperty('--fala',(nivel<.01?0:nivel).toFixed(3));
+   requestAnimationFrame(passo);
+  }
+  requestAnimationFrame(passo);
  }
  function pronto(){abas();planeta();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pronto);else pronto();
