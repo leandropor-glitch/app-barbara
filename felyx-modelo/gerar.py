@@ -14,10 +14,12 @@ def rep(old,new,count=1):
     s=s.replace(old,new) if count==0 else s.replace(old,new,count)
 # 1) tudo que é relativo resolve na pasta do Felyx; a Barbara entra antes de qualquer script do Felyx
 head_extra=('<base href="/jarvis-leandro/app/">'
+ # 05/12/2026 (Leandro: "Felyx = Barbara"): casa pela Amazon no servidor da Vinci, sessão da Barbara conferida lá
+ '<script>window.VINCI_CASA_URL="https://ia.uservinci.com/api/felyx-pre-vps/barbara/casa";</script>'
  '<script src="/app-barbara/assets/github-transport.js?v=personal20261201"></script>'
  '<script src="/app-barbara/felyx-modelo/barbara-adapter.js?v=20261204"></script>')
-tail_head=('<link rel="stylesheet" href="/app-barbara/felyx-modelo/barbara.css?v=20261205">'
- '<script src="/app-barbara/felyx-modelo/barbara-ui.js?v=20261205" defer></script></head>')
+tail_head=('<link rel="stylesheet" href="/app-barbara/felyx-modelo/barbara.css?v=20261205b">'
+ '<script src="/app-barbara/felyx-modelo/barbara-ui.js?v=20261205b" defer></script></head>')
 s=re.sub(r'<head>',lambda m:'<head>'+head_extra,s,count=1)
 s=s.replace('</head>',tail_head,1)
 # 1b) a limpeza da conta final 1803 foi ordem só para Leo e Felyx (04/12/2026 21h12): não entra na Barbara

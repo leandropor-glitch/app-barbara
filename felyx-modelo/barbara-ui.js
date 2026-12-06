@@ -25,6 +25,12 @@
   var face=document.querySelector('.face');if(!face||document.getElementById('barbaraPlaneta'))return;
   var h=document.createElement('i');h.id='barbaraHalo';h.setAttribute('aria-hidden','true');face.appendChild(h);
   var c=document.createElement('canvas');c.id='barbaraPlaneta';c.setAttribute('aria-hidden','true');face.appendChild(c);
+  /* 05/12/2026 (Leandro): "Conserta a proporção do Saturno". O desenho é quadrado: o quadro também fica quadrado,
+     no menor lado da área do rosto, centrado e sem passar da largura da tela (iPad, Duo e telefone). */
+  function medir(){var r=face.getBoundingClientRect();if(!r.width||!r.height)return;var lado=Math.min(r.width*1.36,r.height*1.36,(window.innerWidth||r.width)*.96);
+   c.style.width=c.style.height=Math.round(lado)+'px';c.style.left=Math.round((r.width-lado)/2)+'px';c.style.top=Math.round((r.height-lado)/2)+'px';
+   var hr=Math.round(lado*.57);h.style.width=hr+'px';try{window.dispatchEvent(new Event('resize'));}catch(e){}}
+  medir();if(window.ResizeObserver)new ResizeObserver(medir).observe(face);window.addEventListener('orientationchange',function(){setTimeout(medir,300);});
   import('/app-barbara/assets/barbara-orbital.mjs').then(function(m){try{window.barbaraPlaneta=m.mountBarbara(c,{});vozNoPlaneta();}catch(e){}}).catch(function(){});
  }
  /* 05/12/2026 (Leandro): o ícone da Barbara anima quando ela fala. O planeta segue o volume da voz dela
